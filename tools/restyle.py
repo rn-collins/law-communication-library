@@ -1,0 +1,311 @@
+"""Restyle the built site to "The map, highlighted" (Dec 2026).
+
+The repo holds only built Astro output, so this script edits the HTML in place.
+Run it on a clean checkout of the pre-redesign commit (9b86e34): it asserts that
+every pattern it replaces is found, and it refuses to run twice.
+
+    python3 tools/restyle.py            # from the repo root
+
+Inputs: data/state-status.json (official-source statuses), article-manifest.json,
+articles/*/index.html. Output: rewritten HTML files and article-manifest.json.
+"""
+import glob, html, json, re, sys
+
+ROOT = '.'
+OVERVIEW = 'psychedelic-legal-status-by-state-a-plain-english-overview'
+MARK = '<link rel="stylesheet" href="/assets/site.css'
+CSS_LINK = '<link rel="stylesheet" href="/assets/site.css?v=20261211">'
+OLD_FONTS = ('https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..600;1,400'
+             '&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Spline+Sans:wght@400..600'
+             '&family=Spline+Sans+Mono:wght@400..600&display=swap')
+NEW_FONTS = ('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900'
+             '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700'
+             '&family=Spline+Sans+Mono:wght@400..600&display=swap')
+OLD_ICON = ("<rect width='16' height='16' fill='%23faf8f3'/><text y='12' x='2' font-size='12' "
+            "fill='%232f5d44' font-family='monospace'>§</text>")
+NEW_ICON = ("<rect width='16' height='16' fill='%231F3D2B'/><rect x='3' y='2' width='10' height='12' "
+            "fill='%23F2D14B'/><text y='12' x='4.5' font-size='11' font-weight='700' fill='%2316140F' "
+            "font-family='sans-serif'>§</text>")
+ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+         '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#1F3D2B">')
+CID = 'data-astro-cid-5hce7sga'
+OLD_HEADER = (f'<header class="site-header" {CID}> <div class="wrap" {CID}> <a class="brand" href="/" {CID}> '
+              f'<span class="mark" {CID}>§</span> <span class="name" {CID}>The Psychedelic Law Library</span> </a> '
+              f'<nav {CID}> <a href="/#sections" {CID}>Browse</a> '
+              f'<a href="/articles/do-i-need-a-lawyer-for-my-psychedelic-question" {CID}>Do I need a lawyer?</a> '
+              f'<a href="/articles/psychedelic-law-101-what-is-actually-legal-in-the-us" {CID}>Start here</a> </nav> </div> </header>')
+NEW_HEADER = (f'<header class="site-header" {CID}> <div class="wrap" {CID}> '
+              f'<a class="brand" href="/" aria-label="The Psychedelic Law Library, home" {CID}> '
+              f'<span class="mark" aria-hidden="true" {CID}>§</span> '
+              f'<span class="name" {CID}><span class="the">The </span>Psychedelic <span class="ll">Law Library</span></span> </a> '
+              f'<nav aria-label="Main" {CID}> <a class="nav-wide" href="/#map" {CID}>State map</a> '
+              f'<a href="/#sections" {CID}>Browse</a> '
+              f'<a class="nav-wide" href="/articles/psychedelic-law-101-what-is-actually-legal-in-the-us" {CID}>Start here</a> '
+              f'<a class="nav-wide" href="/articles/do-i-need-a-lawyer-for-my-psychedelic-question" {CID}>Do I need a lawyer?</a> '
+              f'</nav> </div> </header>')
+NOTICE_OLD = ('<div style="background:#FFF8E7;border-left:4px solid #B8842A;padding:12px 16px;font-size:13px;'
+              'color:#5A4000;border-radius:0 4px 4px 0;"><strong>Note:</strong> This is a plain-English reference, '
+              'not legal advice, and does not create an attorney-client relationship. Consult a licensed attorney '
+              'for guidance on your specific situation.</div>')
+NOTICE_NEW = ('<div class="notice-bar" role="note"><div class="in"><strong>Note:</strong> This is a plain-English '
+              'reference, not legal advice, and does not create an attorney-client relationship. Consult a licensed '
+              'attorney for guidance on your specific situation.</div></div>')
+RECORD_OLD = ('<aside aria-label="Article record" style="max-width:1180px;margin:0 auto;padding:12px 24px;'
+              'background:#eef4ef;border-bottom:1px solid #cad9ce;color:#294636;font:13px/1.5 system-ui,sans-serif">')
+RECORD_NEW = '<aside aria-label="Article record" class="record-bar">'
+GH = ('<p><a href="https://github.com/rn-collins/law-communication-library" target="_blank" '
+      'rel="noopener noreferrer">View source on GitHub ↗</a></p>')
+FOOT_OLD = f'</div> {GH}</footer>'
+FOOT_NEW = (f'<a class="foot-src" href="https://github.com/rn-collins/law-communication-library" target="_blank" '
+            f'rel="noopener noreferrer">Source on GitHub</a> </div></footer>')
+MORE_OLD = ('<div style="text-align:center;padding:.75rem 1rem;font-size:.7rem;border-top:1px solid rgba(0,0,0,.1);'
+            'margin-top:{}">See all tools and projects at <a href="https://rn-selected-work.vercel.app/work" '
+            'target="_blank" rel="noopener" style="color:#1B7A68;text-decoration:none">RN Selected Work</a>.</div>')
+MORE_NEW = ('<div class="more-line">See all tools and projects at <a href="https://rn-selected-work.vercel.app/work" '
+            'target="_blank" rel="noopener">RN Selected Work</a>.</div>')
+
+STATES = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
+          "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaiʻi", "ID": "Idaho",
+          "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+          "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+          "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+          "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina",
+          "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania",
+          "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
+          "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
+          "WI": "Wisconsin", "WY": "Wyoming"}
+# tile grid (row, col) on a 12 x 8 grid
+GRID = {"AK": (0, 0), "ME": (0, 11), "VT": (1, 10), "NH": (1, 11),
+        "WA": (2, 1), "ID": (2, 2), "MT": (2, 3), "ND": (2, 4), "MN": (2, 5), "IL": (2, 6), "WI": (2, 7),
+        "MI": (2, 8), "NY": (2, 9), "RI": (2, 10), "MA": (2, 11),
+        "OR": (3, 1), "NV": (3, 2), "WY": (3, 3), "SD": (3, 4), "IA": (3, 5), "IN": (3, 6), "OH": (3, 7),
+        "PA": (3, 8), "NJ": (3, 9), "CT": (3, 10),
+        "CA": (4, 1), "UT": (4, 2), "CO": (4, 3), "NE": (4, 4), "MO": (4, 5), "KY": (4, 6), "WV": (4, 7),
+        "VA": (4, 8), "MD": (4, 9), "DE": (4, 10),
+        "AZ": (5, 2), "NM": (5, 3), "KS": (5, 4), "AR": (5, 5), "TN": (5, 6), "NC": (5, 7), "SC": (5, 8),
+        "OK": (6, 4), "LA": (6, 5), "MS": (6, 6), "AL": (6, 7), "GA": (6, 8),
+        "HI": (7, 0), "TX": (7, 4), "FL": (7, 9)}
+assert len(GRID) == 50 and set(GRID) == set(STATES)
+
+
+def sub1(s, old, new, label, path, count=1):
+    n = s.count(old)
+    if n != count:
+        sys.exit(f'{path}: expected {count} x {label}, found {n}')
+    return s.replace(old, new)
+
+
+def coverage(manifest):
+    """Articles that mention each state, ranked: state in title first, then by mention count."""
+    cov = {k: [] for k in STATES}
+    for a in manifest['articles']:
+        s = open(f"articles/{a['slug']}/index.html", encoding='utf-8').read()
+        m = re.search(r'<div class="prose[^>]*>(.*?)<nav class="doc-nav', s, re.S)
+        body = html.unescape(re.sub('<[^>]+>', ' ', m.group(1)))
+        for k, name in STATES.items():
+            pat = r'\bHawai(?:ʻ|\')?i\b' if k == 'HI' else r'\b' + re.escape(name) + r'\b'
+            if k == 'WA':
+                pat = r'\bWashington\b(?!,? D\.?C)'
+            n = len(re.findall(pat, body))
+            if n:
+                in_title = bool(re.search(pat, a['title']))
+                cov[k].append((in_title, n, a['title'], a['slug']))
+    for k in cov:
+        cov[k].sort(key=lambda x: (not x[0], -x[1], x[2]))
+    return cov
+
+
+def esc(t):
+    return html.escape(t, quote=True)
+
+
+def build_home_blocks(status, cov):
+    states_out = {}
+    for k, name in STATES.items():
+        st = status['states'].get(k)
+        arts = [{'t': t, 's': s} for _, _, t, s in cov[k][:6]]
+        states_out[k] = {'name': name, 'status': st['status'] if st else 'unreviewed',
+                         'text': st['text'] if st else '', 'sources': st['sources'] if st else [],
+                         'arts': arts, 'total': len(cov[k])}
+    labels = status['statuses']
+
+    # tiles
+    tiles = []
+    for k in sorted(GRID, key=lambda x: GRID[x]):
+        r, c = GRID[k]
+        d = states_out[k]
+        tiles.append(f'<li style="grid-row:{r + 1};grid-column:{c + 1}"><a class="tile s-{d["status"]}" '
+                     f'href="#st-{k}" data-st="{k}" aria-label="{esc(d["name"])}: {esc(labels[d["status"]]["label"])}">'
+                     f'<span>{k}</span></a></li>')
+    legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}</li>'
+                     for key, v in labels.items())
+    fed = status['federal']
+    fed_src = ' · '.join(f'<a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["name"])}</a>'
+                         for s in fed['sources'])
+
+    hero = f'''<section class="home-hero" aria-labelledby="hero-title"><div class="wrap">
+<div class="hero-copy">
+<p class="eyebrow">Plain-English US psychedelic law · 143 articles</p>
+<h1 id="hero-title">Wait, is this <mark>actually</mark> legal?</h1>
+<p class="lede">143 plain-English answers for clients, facilitators, clinicians, businesses and researchers. Read them before you call a lawyer, not instead of one.</p>
+<div class="actions"><a class="hbtn primary" href="/articles/psychedelic-law-101-what-is-actually-legal-in-the-us">Start with the basics</a><a class="hbtn ghost" href="#find">Search 143 articles</a></div>
+<p class="fed-line">Oregon and Colorado license psilocybin services under state law. New Mexico&#39;s medical program is in law and being set up. {esc(fed["text"])} <a href="/articles/what-legal-decriminalized-regulated-and-approved-actually-mean">What legal, decriminalized, regulated and approved mean</a></p>
+</div>
+<div class="map-wrap" id="map">
+<h2 id="map-title">Tap a state</h2>
+<ul class="tilemap" aria-labelledby="map-title">{''.join(tiles)}</ul>
+<ul class="legend" aria-label="Map key">{legend}</ul>
+<div class="state-panel" id="state-panel" aria-live="polite"><p class="hint">Tap a state to see its status, the official source behind it, and the articles that cover it. Statuses checked {esc(status["reviewed_label"])}; a state we have not checked says so.</p></div>
+</div>
+</div></section>
+<section class="home-record" aria-label="Library record"><div class="wrap"><strong>143 articles</strong> · Articles reviewed August 2026 · Map checked against official sources {esc(status["reviewed_label"])} · Plain-English reference, not legal advice · <a href="/sources.html">Source register and corrections</a></div></section>'''
+
+    # text twin
+    def src_line(srcs):
+        return ' · '.join(f'<a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["name"])}</a> (read {esc(s["read"])})'
+                          for s in srcs)
+
+    def art_list(d):
+        if not d['arts']:
+            return '<p class="src">No article yet.</p>'
+        return '<ul class="arts">' + ''.join(f'<li><a href="/articles/{a["s"]}">{esc(a["t"])}</a></li>' for a in d['arts']) + '</ul>'
+
+    groups = []
+    for key in ('licensed', 'medical-setup'):
+        items = [k for k in STATES if states_out[k]['status'] == key]
+        body = ''.join(f'<div class="st" id="st-{k}"><h4>{esc(states_out[k]["name"])}</h4><p>{esc(states_out[k]["text"])}</p>'
+                       f'<p class="src">Official source: {src_line(states_out[k]["sources"])}</p>'
+                       f'<p class="src">Articles that cover it:</p>{art_list(states_out[k])}</div>' for k in items)
+        groups.append(f'<div class="group"><h3>{esc(labels[key]["label"])} ({len(items)})</h3>{body}</div>')
+    items = [k for k in sorted(STATES, key=lambda x: STATES[x]) if states_out[k]['status'] == 'unreviewed']
+    lis = []
+    for k in items:
+        d = states_out[k]
+        others = [a for a in d['arts'] if a['s'] != OVERVIEW][:3]
+        arts = ''.join(f'<br><a href="/articles/{a["s"]}">{esc(a["t"])}</a>' for a in others)
+        lis.append(f'<li id="st-{k}"><b>{esc(d["name"])}</b> <span class="n">· {d["total"]} article{"s" if d["total"] != 1 else ""}</span>{arts}</li>')
+    groups.append(f'<div class="group"><h3>Not yet reviewed ({len(items)})</h3><p class="src">We have not yet checked these states against official sources, so the map gives them no status. Federal law applies everywhere. Each one appears in <a href="/articles/{OVERVIEW}">Psychedelic legal status by state</a>; other articles that mention a state are listed with it.</p>'
+                  f'<details class="more-states"><summary>Show all {len(items)} states</summary><ul class="compact">{"".join(lis)}</ul></details></div>')
+    twin = (f'<section class="wrap" id="states" aria-labelledby="states-title"><div class="band-head" data-astro-cid-j7pv25f6>'
+            f'<h2 id="states-title" data-astro-cid-j7pv25f6>Every state, in words</h2>'
+            f'<p data-astro-cid-j7pv25f6>The map as a list. Each status links to the official text it was read in. Federal: {esc(fed["text"])} ({fed_src}).</p></div>'
+            f'<div class="states-twin">{"".join(groups)}</div></section>')
+
+    scans = '''<section class="scans" aria-labelledby="scans-title"><div class="wrap"><div class="band-head" data-astro-cid-j7pv25f6><h2 id="scans-title" data-astro-cid-j7pv25f6>Read the law itself</h2><p data-astro-cid-j7pv25f6>Every status on the map points to official text. Two of them, highlighted.</p></div>
+<div class="grid">
+<figure><img src="/img/scans/csa-1970-schedule-i-psilocybin.jpg" width="1028" height="722" loading="lazy" alt="Scan of the 1970 Controlled Substances Act, Schedule I, part (c), hallucinogenic substances: a numbered list from 3,4-methylenedioxy amphetamine to tetrahydrocannabinols, with items 15, Psilocybin, and 16, Psilocyn, highlighted in yellow."><figcaption><b>Federal.</b> Controlled Substances Act, Pub. L. 91-513, 84 Stat. 1249 (1970), Schedule I(c). Scan: U.S. Government Publishing Office, <a href="https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg1236.pdf" target="_blank" rel="noopener">govinfo.gov</a>. Public domain (17 U.S.C. 105). Highlight added.</figcaption></figure>
+<figure><img src="/img/scans/colorado-sb23-290-healing-center.jpg" width="1361" height="428" loading="lazy" alt="Page 3 of Colorado Senate Bill 23-290 as signed, with definition 8 highlighted: Healing center means a facility where an entity is licensed by the state licensing authority pursuant to article 50 of title 44 that permits a facilitator to provide and supervise natural medicine services for a participant."><figcaption><b>Colorado.</b> Senate Bill 23-290 as signed, page 3, adding C.R.S. 12-170-104(8). Source: Colorado General Assembly, <a href="https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf" target="_blank" rel="noopener">leg.colorado.gov</a>. Official legislative text; edicts of government carry no copyright (Georgia v. Public.Resource.Org, 2020). Highlight added.</figcaption></figure>
+</div></div></section>'''
+
+    data = json.dumps({'labels': {k: v['label'] for k, v in labels.items()}, 'states': states_out,
+                       'reviewed': status['reviewed_label']}, ensure_ascii=False).replace('</', '<\\/')
+    script = '<script type="application/json" id="state-data">' + data + '</script><script src="/assets/map.js" defer></script>'
+    return hero, twin, scans, script
+
+
+def restyle_common(s, path):
+    s = sub1(s, OLD_FONTS, NEW_FONTS, 'font url', path)
+    s = s.replace('--serif: "Brygada 1918", Georgia, serif;--read: "Gentium Book Plus", Georgia, serif;'
+                  '--sans: "Spline Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;',
+                  '--serif: "Archivo", system-ui, sans-serif;--read: "Source Serif 4", Georgia, serif;'
+                  '--sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;')
+    s = re.sub(r'<link rel="icon" href="data:image/svg\+xml,[^"]*">', '', s)
+    s = re.sub(r'<link rel="icon" type="image/png" sizes="(?:192x192|32x32)" href="/icon-(?:192|32)\.png">', '', s)
+    s = sub1(s, '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
+             '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">' + ICONS, 'apple icon', path)
+    s = sub1(s, '</head>', CSS_LINK + '</head>', '</head>', path)
+    return s
+
+
+def main():
+    files = sorted(f for f in glob.glob('**/*.html', recursive=True) if not f.startswith(('node_modules', '.git')))
+    if any(MARK in open(f, encoding='utf-8').read() for f in files):
+        sys.exit('already restyled: run on a clean checkout')
+    status = json.load(open('data/state-status.json', encoding='utf-8'))
+    status['reviewed_label'] = 'Dec 11, 2026'
+    manifest = json.load(open('article-manifest.json', encoding='utf-8'))
+
+    # 1. "§" item becomes 143 (manifest first, so coverage and pages agree)
+    for a in manifest['articles']:
+        if a['ordinal'] == 999:
+            a['ordinal'], a['id'] = 143, 'LCL-143'
+    json.dump(manifest, open('article-manifest.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+    open('article-manifest.json', 'a').write('\n')
+
+    cov = coverage(manifest)
+    n = 0
+    for f in files:
+        s = open(f, encoding='utf-8').read()
+        s = restyle_common(s, f)
+        if f in ('sources.html', '404.html'):
+            s = s.replace('"Brygada 1918",Georgia,serif', '"Archivo",system-ui,sans-serif')
+            s = s.replace('"Spline Sans",system-ui,sans-serif', '"Archivo",system-ui,sans-serif')
+            s = s.replace('"Spline Sans",-apple-system', '"Archivo",-apple-system')
+            s = s.replace('#faf8f3', '#F7F4EA').replace('#2f5d44', '#1F3D2B').replace('#285a3d', '#1F3D2B').replace('#20402f', '#142A1D')
+            s = s.replace('"ordinal":999', '"ordinal":143').replace('LCL-999', 'LCL-143')
+            if f == 'sources.html':
+                s = sub1(s, '<body><header>', '<body>' + NEW_HEADER + '<header class="page-head">', 'sources body', f)
+                s = s.replace(GH, '<p><a href="https://github.com/rn-collins/law-communication-library" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>')
+        else:
+            s = sub1(s, OLD_HEADER, NEW_HEADER, 'header', f)
+            s = sub1(s, FOOT_OLD, FOOT_NEW, 'footer', f)
+            s = s.replace(MORE_OLD.format('1rem'), MORE_NEW).replace(MORE_OLD.format('2rem'), MORE_NEW)
+            if f != 'index.html':
+                s = s.replace(NOTICE_OLD, NOTICE_NEW)
+                s = sub1(s, RECORD_OLD, RECORD_NEW, 'record bar', f)
+        if f.endswith('how-does-drug-rescheduling-work-and-what-would-it-mean-for-psychedelics/index.html'):
+            s = sub1(s, '<span class="doc-num" data-astro-cid-xw3clhsd>§</span>', '<span class="doc-num" data-astro-cid-xw3clhsd>143</span>', 'doc-num', f)
+            s = sub1(s, 'LCL-999', 'LCL-143', 'record id', f)
+        if f == 'index.html':
+            s = home(s, status, cov)
+        open(f, 'w', encoding='utf-8').write(s)
+        n += 1
+    print(f'restyled {n} pages')
+
+
+def home(s, status, cov):
+    f = 'index.html'
+    hero, twin, scans, script = build_home_blocks(status, cov)
+    s, k = re.subn(r'<div style="text-align:center;padding:\.75rem 1rem;[^"]*">\s*See all tools.*?</div>', MORE_NEW, s, count=1, flags=re.S)
+    if k != 1:
+        sys.exit('home more-line not found')
+    # remove the two bars above the hero (merged into one record line under it)
+    s = sub1(s, NOTICE_OLD + ' ', '', 'home notice', f)
+    s = re.sub(r'<section class="wrap" aria-label="Library record".*?</section>', '', s, count=1, flags=re.S)
+    # hero
+    m = re.search(r'<section class="hero" data-astro-cid-j7pv25f6>.*?</aside> </div> </section>', s, re.S)
+    if not m:
+        sys.exit('home hero not found')
+    s = s[:m.start()] + hero + s[m.end():]
+    # 8th path fills the empty grid cell
+    s = sub1(s, '</a> </div> </section>  <section class="wrap" id="find"',
+             '</a><a class="path start-here" href="/articles/psychedelic-law-101-what-is-actually-legal-in-the-us" data-astro-cid-j7pv25f6> '
+             '<span class="path-num" data-astro-cid-j7pv25f6>08</span> <span class="path-text" data-astro-cid-j7pv25f6> '
+             '<span class="path-who" data-astro-cid-j7pv25f6>Not sure? Start here</span> '
+             '<span class="path-sub" data-astro-cid-j7pv25f6>Psychedelic law 101</span> </span> '
+             '<span class="path-arrow" data-astro-cid-j7pv25f6>→</span> </a> </div> </section> ' + twin + scans +
+             '  <section class="wrap" id="find"', 'paths end', f)
+    # "§" row becomes 143
+    s = sub1(s, 'row-num" data-astro-cid-j7pv25f6>§<', 'row-num" data-astro-cid-j7pv25f6>143<', 'row §', f)
+    s = sub1(s, '"n":999', '"n":143', 'js 999', f)
+    # related tools move inside main, above the footer
+    m = re.search(r'\n<div style="max-width:var\(--maxw\);margin:3rem auto 0;padding:0 1rem">.*?\n</div>\n(?=<div class="more-line">)', s, re.S)
+    if not m:
+        sys.exit('related tools block not found')
+    block = m.group(0).strip().replace('<div style="max-width:var(--maxw);margin:3rem auto 0;padding:0 1rem">',
+                                         '<section class="related-tools" aria-label="Related tools">', 1)
+    block = block[:block.rfind('</div>')] + '</section>'
+    s = s[:m.start()] + '\n' + s[m.end():]
+    s = sub1(s, '</main> <footer', block + ' </main> <footer', 'main end', f)
+    s = sub1(s, '</body>', script + '</body>', 'body end', f)
+    # share metadata
+    s = sub1(s, '<meta name="twitter:card" content="summary">', '<meta name="twitter:card" content="summary_large_image">', 'twitter card', f)
+    s = sub1(s, '<meta property="og:title" content="The Psychedelic Law Library">',
+             '<meta property="og:title" content="Wait, is this actually legal? The Psychedelic Law Library">', 'og:title', f)
+    s = sub1(s, '<meta name="twitter:title" content="The Psychedelic Law Library">',
+             '<meta name="twitter:title" content="Wait, is this actually legal? The Psychedelic Law Library">', 'tw title', f)
+    return s
+
+
+if __name__ == '__main__':
+    main()

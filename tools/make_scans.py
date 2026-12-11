@@ -1,0 +1,69 @@
+"""Make highlighted statute scans from official public-domain PDFs.
+
+Usage: python3 tools/make_scans.py <dir-with-pdfs> <out-dir>
+Needs pdftoppm/pdftotext (poppler) and Pillow.
+Sources (downloaded by hand, URLs recorded in img/scans/CREDITS.md):
+  stat84.pdf  https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg1236.pdf  (page 14 = 84 Stat. 1249)
+  sb290.pdf   https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf (page 3)
+"""
+import re, subprocess, sys, os
+from PIL import Image, ImageDraw
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+DPI = 200
+HL = (242, 209, 75)  # highlighter #F2D14B
+
+def words(pdf, page):
+    x = subprocess.run(['pdftotext', '-f', str(page), '-l', str(page), '-bbox', pdf, '-'],
+                       capture_output=True, text=True).stdout
+    return [(float(a), float(b), float(c), float(d), w) for a, b, c, d, w in
+            re.findall(r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)<', x)]
+
+def render(pdf, page):
+    base = os.path.join(OUT, '_tmp')
+    subprocess.run(['pdftoppm', '-f', str(page), '-l', str(page), '-r', str(DPI), '-gray', '-png', '-singlefile', pdf, base], check=True)
+    return Image.open(base + '.png').convert('RGB')
+
+def highlight(img, boxes):
+    k = DPI / 72
+    over = Image.new('RGB', img.size, (255, 255, 255))
+    d = ImageDraw.Draw(over)
+    for x0, y0, x1, y1 in boxes:
+        d.rectangle([x0 * k - 4, y0 * k - 1, x1 * k + 4, y1 * k + 3], fill=HL)
+    # multiply: ink stays dark, paper turns yellow under the marker
+    from PIL import ImageChops
+    return ImageChops.multiply(img, over)
+
+def line_boxes(ws, starts):
+    """Boxes covering every word on the same line as a word matching any start pattern."""
+    out = []
+    for x0, y0, x1, y1, w in ws:
+        if any(re.fullmatch(p, w) for p in starts):
+            line = [b for b in ws if abs(b[1] - y0) < 2 and b[0] >= x0 - 30]
+            out.append((min(b[0] for b in line), y0, max(b[2] for b in line), max(b[3] for b in line)))
+    return out
+
+def crop(img, box_pt):
+    k = DPI / 72
+    return img.crop(tuple(int(v * k) for v in box_pt))
+
+# 1. Controlled Substances Act 1970, 84 Stat. 1249: Schedule I (c) hallucinogenic substances
+pdf = os.path.join(SRC, 'stat84.pdf')
+ws = words(pdf, 14)
+boxes = [(b[0], b[1], b[2], b[3]) for b in ws if b[4] in ('Psilocybin.', 'Psilocyn.')]
+img = highlight(render(pdf, 14), boxes)
+crop(img, (60, 380, 430, 640)).save(os.path.join(OUT, 'csa-1970-schedule-i-psilocybin.jpg'), quality=80, optimize=True, progressive=True)
+
+# 2. Colorado SB 23-290 (signed), page 3: "Healing center" means
+pdf = os.path.join(SRC, 'sb290.pdf')
+ws = words(pdf, 3)
+y = [b for b in ws if b[4] == '&quot;HEALING'][0][1]
+lines = sorted({round(b[1]) for b in ws if y - 1 <= b[1] <= y + 50})
+boxes = []
+for ly in lines:
+    l = [b for b in ws if abs(b[1] - ly) < 2]
+    boxes.append((min(b[0] for b in l), ly, max(b[2] for b in l), max(b[3] for b in l)))
+img = highlight(render(pdf, 3), boxes)
+crop(img, (70, y - 44, 560, min(y + 110, 780))).save(os.path.join(OUT, 'colorado-sb23-290-healing-center.jpg'), quality=80, optimize=True, progressive=True)
+os.remove(os.path.join(OUT, '_tmp.png'))
+print('ok')

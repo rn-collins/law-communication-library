@@ -1,0 +1,83 @@
+{
+  "reviewed": "2026-12-11",
+  "note": "Each status below was read in the official text linked with it. A state without a status here shows 'Not yet reviewed'. Not legal advice.",
+  "statuses": {
+    "licensed": {
+      "label": "State-licensed program",
+      "short": "Licensed program"
+    },
+    "medical-setup": {
+      "label": "Medical program in law, not yet enrolling",
+      "short": "Being set up"
+    },
+    "unreviewed": {
+      "label": "Not yet reviewed",
+      "short": "Not yet reviewed"
+    }
+  },
+  "federal": {
+    "text": "Federal law lists psilocybin and psilocyn in Schedule I in every state, including the three below.",
+    "sources": [
+      {
+        "name": "21 CFR 1308.11(d)(29)-(30), eCFR",
+        "url": "https://www.ecfr.gov/current/title-21/chapter-II/part-1308/subject-group-ECFR4b6bb4b8b3a5b4f/section-1308.11",
+        "read": "2026-12-11"
+      },
+      {
+        "name": "21 U.S.C. 812(c), Schedule I(c)(15)-(16), govinfo",
+        "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title21/html/USCODE-2023-title21-chap13-subchapI-partB-sec812.htm",
+        "read": "2026-12-11"
+      }
+    ]
+  },
+  "states": {
+    "OR": {
+      "status": "licensed",
+      "text": "The Oregon Health Authority licenses and regulates psilocybin manufacturing, sales and psilocybin services under ORS 475A (Ballot Measure 109, 2020). Licensed service centers and licensed facilitators provide the services to clients.",
+      "sources": [
+        {
+          "name": "ORS Chapter 475A, Oregon Legislature",
+          "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors475A.html",
+          "read": "2026-12-11"
+        },
+        {
+          "name": "Oregon Psilocybin Services, Oregon Health Authority",
+          "url": "https://www.oregon.gov/oha/ph/preventionwellness/pages/oregon-psilocybin-services.aspx",
+          "read": "2026-12-11"
+        }
+      ]
+    },
+    "CO": {
+      "status": "licensed",
+      "text": "State law defines a healing center as a facility licensed by the state where a facilitator provides and supervises natural medicine services for a participant, and a participant as someone 21 or older (C.R.S. 12-170-104, as amended by SB 23-290).",
+      "sources": [
+        {
+          "name": "Senate Bill 23-290 (signed), Colorado General Assembly",
+          "url": "https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf",
+          "read": "2026-12-11"
+        }
+      ]
+    },
+    "NM": {
+      "status": "medical-setup",
+      "text": "The Medical Psilocybin Act (SB 219, signed April 7, 2025) sets up a medical program for qualifying conditions and tells the Department of Health to implement it by December 31, 2027. The Department's FAQ says enrollment has not yet started, with a goal of enrolling the first patients by the end of December 2026.",
+      "sources": [
+        {
+          "name": "SB 219 final version (Laws 2025, ch. 73), New Mexico Legislature",
+          "url": "https://www.nmlegis.gov/Sessions/25%20Regular/final/SB0219.pdf",
+          "read": "2026-12-11"
+        },
+        {
+          "name": "Medical Psilocybin Program FAQ, NM Department of Health",
+          "url": "https://www.nmhealth.org/publication/view/guide/9603/",
+          "read": "2026-12-11"
+        },
+        {
+          "name": "Medical Psilocybin Program, NM Department of Health",
+          "url": "https://www.nmhealth.org/about/mcpp/mpp/",
+          "read": "2026-12-11"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+// State map: tapping a tile shows that state's status, its official source and the articles that cover it.
+// Without JavaScript each tile is a link to the same entry in "Every state, in words".
+(function () {
+  function openTarget() { var t = location.hash && document.getElementById(location.hash.slice(1)); var d = t && t.closest('details'); if (d) d.open = true; }
+  window.addEventListener('hashchange', openTarget); openTarget();
+  var el = document.getElementById('state-data');
+  var panel = document.getElementById('state-panel');
+  if (!el || !panel) return;
+  var data = JSON.parse(el.textContent);
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function show(code, tile) {
+    var s = data.states[code]; if (!s) return;
+    var h = '<h3>' + esc(s.name) + '</h3><span class="tag t-' + s.status + '">' + esc(data.labels[s.status]) + '</span>';
+    if (s.text) {
+      h += '<p>' + esc(s.text) + '</p><p class="src">Official source: ' + s.sources.map(function (x) {
+        return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>';
+      }).join(' · ') + '</p>';
+    } else {
+      h += '<p>We have not yet checked ' + esc(s.name) + ' against official sources, so the map gives it no status. Federal law applies here as everywhere.</p>';
+    }
+    if (s.arts.length) {
+      h += '<p class="src">' + (s.total > s.arts.length ? 'Top ' + s.arts.length + ' of ' + s.total + ' articles that mention it' : 'Articles that mention it') + ':</p><ul>' +
+        s.arts.map(function (a) { return '<li><a href="/articles/' + a.s + '">' + esc(a.t) + '</a></li>'; }).join('') + '</ul>';
+    } else {
+      h += '<p class="src">No article yet.</p>';
+    }
+    panel.innerHTML = h;
+    document.querySelectorAll('.tile[aria-current]').forEach(function (t) { t.removeAttribute('aria-current'); });
+    if (tile) tile.setAttribute('aria-current', 'true');
+  }
+  document.querySelectorAll('.tile').forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      e.preventDefault();
+      show(t.dataset.st, t);
+      if (window.matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  });
+})();
