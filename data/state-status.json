@@ -11,8 +11,8 @@
       "short": "Being set up"
     },
     "unreviewed": {
-      "label": "Federal Schedule I applies",
-      "short": "Federal Schedule I applies"
+      "label": "State law not yet reviewed",
+      "short": "State law not yet reviewed"
     }
   },
   "federal": {

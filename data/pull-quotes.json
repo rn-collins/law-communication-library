@@ -1,0 +1,101 @@
+{
+  "note": "Chosen by hand after reading each article in full. Every quote is a complete run of sentences from its own article and is placed directly after its source paragraph. Do not generate these.",
+  "quotes": {
+    "psychedelic-law-101-what-is-actually-legal-in-the-us": [
+      "States cannot legalize something under federal law, but they can choose how to enforce their own laws.",
+      "Breakthrough Therapy designation is a research designation, not an approval."
+    ],
+    "what-legal-decriminalized-regulated-and-approved-actually-mean": [
+      "Regulated does not mean freely available. It means tightly controlled and permission-dependent."
+    ],
+    "what-is-the-legal-difference-between-treatment-facilitation-education-and-integration": [
+      "Licensing boards evaluate what is actually happening, not what it is called."
+    ],
+    "psilocybin-mushroom-spores-where-is-the-legal-line": [
+      "Growing psilocybin mushrooms is manufacturing a Schedule I controlled substance under the CSA regardless of where you start."
+    ],
+    "psychedelic-legal-status-by-state-a-plain-english-overview": [
+      "State programs do not provide federal legal protection."
+    ],
+    "oregon-psilocybin-services-explained-for-clients": [
+      "Participating in an Oregon psilocybin service session does not provide any federal legal protection."
+    ],
+    "colorado-natural-medicine-explained-for-participants": [
+      "The Colorado licensed program does not provide federal legal protection."
+    ],
+    "can-i-legally-use-psilocybin-for-depression-trauma-or-end-of-life-distress": [
+      "Positive research findings do not change the legal status of a substance."
+    ],
+    "psychedelic-assisted-therapy-in-hospice-and-end-of-life-care-what-is-legally-available": [
+      "No physician in the United States can legally prescribe psilocybin to a patient the way they prescribe opioids, ketamine, or other controlled substances."
+    ],
+    "do-i-need-a-lawyer-for-my-psychedelic-question": [
+      "What you sign creates enforceable obligations and may limit your future options."
+    ],
+    "cost-access-and-legal-alternatives-when-state-program-services-are-out-of-reach": [
+      "The absence of formal state prosecution in some cities and decriminalized jurisdictions does not create legal permission or the protections of a regulated program."
+    ],
+    "what-to-do-if-a-psychedelic-session-caused-harm": [
+      "Do not delete anything. Do not edit or alter any documents. Store copies in a place you control."
+    ],
+    "what-does-it-mean-to-be-a-licensed-psilocybin-facilitator-in-oregon": [
+      "An Oregon-licensed facilitator has no authorization to facilitate in Colorado, and vice versa."
+    ],
+    "what-does-it-mean-to-be-a-licensed-natural-medicine-facilitator-in-colorado": [
+      "A Colorado facilitator license does not authorize operating a healing center, cultivating or manufacturing natural medicine products, or providing facilitation services outside a licensed healing center (except under the palliative care exception)."
+    ],
+    "what-healthcare-professionals-should-consider-before-entering-the-psychedelic-space": [
+      "Standard professional liability policies for healthcare providers frequently exclude coverage for work involving Schedule I substances."
+    ],
+    "dual-licensure-what-hb-2387-changed-for-oregon-clinician-facilitators": [
+      "There is no expedited pathway, credential recognition waiver, or professional exemption from facilitator training for healthcare license holders in Oregon."
+    ],
+    "i-want-to-start-a-psychedelic-business-what-kind-of-lawyer-do-i-need-first": [
+      "A licensed psilocybin business is not a general business that happens to involve psychedelics."
+    ],
+    "licensing-requirements-for-oregon-psilocybin-service-center-operators": [
+      "A facility that does not meet OPS standards at inspection will not receive a license until deficiencies are corrected."
+    ],
+    "licensing-requirements-for-colorado-natural-medicine-healing-centers": [
+      "The healing center provides the licensed premises; the facilitators provide the licensed services."
+    ],
+    "employment-law-basics-for-psychedelic-service-center-operators": [
+      "Oregon has no statute protecting employees from discipline for off-duty psilocybin use."
+    ],
+    "why-calling-it-therapy-is-a-legal-problem-in-oregon": [
+      "A service center or facilitator who uses prohibited therapy language in their marketing faces OPS discipline under OAR 333-333-6040."
+    ],
+    "does-calling-it-a-church-make-psychedelic-use-legal": [
+      "Naming an organization a church, ordaining its leaders, or describing a substance as a sacrament does not remove it from Schedule I."
+    ],
+    "what-researchers-and-institutions-need-to-know-before-running-a-psychedelic-study": [
+      "Research authorization covers the approved study; it is not permission to provide psychedelic services to the public outside the trial."
+    ]
+  },
+  "scans": {
+    "psychedelic-law-101-what-is-actually-legal-in-the-us": {
+      "scan": "federal",
+      "after": "Psilocybin is a Schedule I substance under federal law."
+    },
+    "what-is-the-controlled-substances-act-and-how-does-it-affect-psychedelics": {
+      "scan": "federal",
+      "after": "Most psychedelics were placed in Schedule I when the CSA was enacted and have remained there since."
+    },
+    "what-is-a-dea-schedule-i-substance-and-what-does-that-mean-practically": {
+      "scan": "federal",
+      "after": "They were placed there when the CSA was enacted in 1970 and most have not moved since."
+    },
+    "psilocybin-mushroom-spores-where-is-the-legal-line": {
+      "scan": "federal",
+      "after": "The Controlled Substances Act schedules psilocybin and psilocin as Schedule I controlled substances."
+    },
+    "licensing-requirements-for-colorado-natural-medicine-healing-centers": {
+      "scan": "colorado",
+      "after": "The healing center license authorizes an entity to operate a facility where licensed facilitators provide natural medicine services to participants."
+    },
+    "colorado-natural-medicine-explained-for-participants": {
+      "scan": "colorado",
+      "after": "A standard healing center is a dedicated facility for natural medicine services."
+    }
+  }
+}

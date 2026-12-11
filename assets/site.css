@@ -317,3 +317,51 @@ main:has(> .pitch:last-child) + .site-footer{margin-top:0}
 .legend i{flex:none}
 .prose[data-astro-cid-xw3clhsd] > p:first-of-type > strong:first-child{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--hl) 70%,transparent) 58%)}
 .prose[data-astro-cid-xw3clhsd] > p:nth-of-type(2) strong:first-child{background:none}
+
+/* ---- design review, round 3 (Dec 11) ---- */
+/* a state keeps its status colour when hovered or selected; the ring shows the choice */
+.tile:hover{background:var(--sage);box-shadow:0 0 0 2px var(--paper)}
+.tile.s-licensed:hover{background:var(--hl)}
+.tile.s-medical-setup:hover{background:repeating-linear-gradient(135deg,var(--hl) 0 4px,var(--paper) 4px 8px)}
+.tile[aria-current="true"]{outline:0;box-shadow:0 0 0 2px var(--forest),0 0 0 5px var(--paper);position:relative;z-index:2;animation:none}
+.legend-fed{margin:6px 0 0;font:600 13px/1.4 var(--sans);color:var(--paper)}
+.state-panel .fed-here,.states-twin .fed-here{font:15px/1.45 var(--read);margin:0 0 10px;padding:8px 10px;background:var(--sage);border-left:4px solid var(--forest);color:var(--ink)}
+.state-panel .fed-here a,.states-twin .fed-here a{font:12px/1.5 var(--mono)}
+/* headline: room around the highlight */
+.home-hero h1{line-height:1;font-size:clamp(42px,5.6vw,80px)}
+.home-hero h1 mark{display:inline-block;line-height:1;padding:.01em .08em .07em;margin:.07em 0 .06em}
+/* article record */
+.meta-box .rec{margin-bottom:4px}
+.meta-box .note{margin:0;font:13.5px/1.5 var(--sans)}
+.meta-box .note summary{cursor:pointer;font-weight:700;color:var(--ink);width:max-content;max-width:100%}
+.meta-box .note p{margin:6px 0 2px;color:var(--ink-soft)}
+/* index folds */
+.sec-fold summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:12px 0;border-bottom:2px solid var(--ink)}
+.sec-fold summary::-webkit-details-marker{display:none}
+.sec-fold summary .sec-title[data-astro-cid-j7pv25f6]{margin:0;padding:0;border:0}
+.sec-fold summary .sec-n{font:12px/1.4 var(--mono);color:var(--ink-soft);white-space:nowrap}
+.sec-fold summary .sec-n::after{content:" +";font-weight:700;color:var(--ink)}
+.sec-fold[open] summary .sec-n::after{content:" \2212"}
+.sec-fold summary:hover{background:var(--sage)}
+/* Read the law itself: two statutes and the plate, no empty column */
+@media (min-width:901px){
+  .scans .grid{grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr;gap:24px 32px}
+  .scans figure:first-child{grid-row:1 / span 2}
+  .scans figure.plate{grid-column:2;max-width:none;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+  .scans figure.plate figcaption{margin-top:0}
+}
+@media (max-width:760px){
+  .meta-box .wide{display:none}
+  .meta-box{padding:9px 12px;margin-bottom:18px}
+  .meta-box .rec{font-size:12px;line-height:1.5}
+  .doc-head[data-astro-cid-xw3clhsd]{padding-bottom:14px;margin-bottom:12px}
+  .prose[data-astro-cid-xw3clhsd] > p:first-of-type{font-size:16px;line-height:1.45;margin-bottom:0}
+  .prose[data-astro-cid-xw3clhsd] > h2:first-of-type{margin-top:20px}
+}
+/* the state panel sits right under the map on desktop, so a picked state is readable without scrolling */
+.map-wrap{display:flex;flex-direction:column}
+@media (max-width:900px){.hero-scan{order:1}.state-panel{order:2}}
+@media (max-width:760px){
+  .sec[data-astro-cid-j7pv25f6]{margin-top:0;margin-bottom:8px}
+  .doc-main[data-astro-cid-xw3clhsd]{margin-top:-28px}
+}

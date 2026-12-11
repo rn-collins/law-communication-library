@@ -31,9 +31,8 @@ ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" hr
 CID = 'data-astro-cid-5hce7sga'
 PITCH = ('<aside class="pitch" aria-labelledby="pitch-title"><div class="pitch-in">'
          '<h2 id="pitch-title">Need your rules in plain English?</h2>'
-         '<p>I&#39;m RN Collins, a neuroscientist and law student. I turn statutes into pages people can act on.</p>'
-         '<p>This library and its state map are one. I also build guides, explainers and small tools.</p>'
-         '<p>For businesses and service centers, clinics and practices, workplaces and advocacy groups.</p>'
+         '<p>I&#39;m RN Collins, a neuroscientist and law student. I turn statutes into pages that businesses and service centers, clinics and practices, workplaces and advocacy groups can act on.</p>'
+         '<p>This library is one example. I also build guides, explainers and small tools.</p>'
          '<p>Reading at home? <a href="https://github.com/rn-collins/law-communication-library/issues" target="_blank" rel="noopener">Tell me the question this library didn&#39;t answer.</a></p>'
          '<p class="pitch-links"><a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See what I&#39;ve built ↗</a> '
          '<a class="pitch-dm" href="https://www.linkedin.com/in/rn-collins/" target="_blank" rel="noopener">Message me on LinkedIn</a></p>'
@@ -146,7 +145,7 @@ def build_home_blocks(status, cov):
         tiles.append(f'<li style="grid-row:{r + 1};grid-column:{c + 1};--d:{r + c}"><a class="tile s-{d["status"]}" '
                      f'href="#st-{k}" data-st="{k}" aria-label="{esc(d["name"])}: {esc(labels[d["status"]]["label"])}">'
                      f'<span>{k}</span></a></li>')
-    legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}{" (state law not yet reviewed)" if key == "unreviewed" else ""}</li>'
+    legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}</li>'
                      for key, v in labels.items())
     fed = status['federal']
     fed_src = ' · '.join(f'<a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["name"])}</a>'
@@ -165,8 +164,9 @@ def build_home_blocks(status, cov):
 <h2 id="map-title">Pick a state</h2>
 <ul class="tilemap" aria-labelledby="map-title">{''.join(tiles)}</ul>
 <ul class="legend" aria-label="Map key">{legend}</ul>
-<figure class="hero-scan"><img src="/img/scans/csa-1970-strip.jpg" width="931" height="118" alt="Scan of the 1970 Controlled Substances Act, Schedule I, items 14 to 17, with item 15, Psilocybin, and item 16, Psilocyn, highlighted in yellow."><figcaption>Schedule I(c), Controlled Substances Act, 84 Stat. 1249 (1970). Scan: GPO, public domain.</figcaption></figure>
+<p class="legend-fed">Federal Schedule I applies in all 50 states.</p>
 <div class="state-panel" id="state-panel" aria-live="polite"><p class="fed-answer">Everywhere in the US, federal law lists psilocybin in Schedule&nbsp;I.</p><p class="src">Source: <a href="{esc(cfr["url"])}" target="_blank" rel="noopener">{esc(cfr["name"])}</a></p><p class="cue">Pick a state on the map to see what its own law says.</p></div>
+<figure class="hero-scan"><img src="/img/scans/csa-1970-strip.jpg" width="931" height="118" alt="Scan of the 1970 Controlled Substances Act, Schedule I, items 14 to 17, with item 15, Psilocybin, and item 16, Psilocyn, highlighted in yellow."><figcaption>Schedule I(c), Controlled Substances Act, 84 Stat. 1249 (1970). Scan: GPO, public domain.</figcaption></figure>
 </div>
 </div></section>
 <section class="home-record" aria-label="Library record"><div class="wrap"><strong>143 articles</strong> · Reviewed Aug 2026 · Map checked {esc(status["reviewed_label"])} · Not legal advice · <a href="/sources.html">Sources and corrections</a></div></section>'''
@@ -185,7 +185,8 @@ def build_home_blocks(status, cov):
     for key in ('licensed', 'medical-setup'):
         items = [k for k in STATES if states_out[k]['status'] == key]
         body = ''.join(f'<div class="st" id="st-{k}"><h4>{esc(states_out[k]["name"])}</h4><div><p>{esc(states_out[k]["text"])}</p>'
-                       f'<p class="src">Official source: {src_line(states_out[k]["sources"])}</p></div>'
+                       f'<p class="src">Official source: {src_line(states_out[k]["sources"])}</p>'
+                       f'<p class="fed-here"><strong>Federal law still lists psilocybin in Schedule I here.</strong> <a href="{esc(fed["sources"][0]["url"])}" target="_blank" rel="noopener">{esc(fed["sources"][0]["name"])}</a></p></div>'
                        f'<div><p class="src">Articles that cover it:</p>{art_list(states_out[k])}</div></div>' for k in items)
         groups.append(f'<div class="group"><h3>{esc(labels[key]["label"])} ({len(items)})</h3>{body}</div>')
     items = [k for k in sorted(STATES, key=lambda x: STATES[x]) if states_out[k]['status'] == 'unreviewed']
@@ -195,18 +196,18 @@ def build_home_blocks(status, cov):
         others = [a for a in d['arts'] if a['s'] != OVERVIEW][:3]
         arts = ''.join(f'<br><a href="/articles/{a["s"]}">{esc(a["t"])}</a>' for a in others)
         lis.append(f'<li id="st-{k}"><b>{esc(d["name"])}</b> <span class="n">· {d["total"]} article{"s" if d["total"] != 1 else ""}</span>{arts}</li>')
-    groups.append(f'<div class="group"><h3>{esc(labels["unreviewed"]["label"])}: state law not yet reviewed ({len(items)})</h3><p class="src">We have not yet checked these states&#39; own law against official sources, so the map gives them no state status. Federal law lists psilocybin in Schedule I in each of them (<a href="{esc(fed["sources"][0]["url"])}" target="_blank" rel="noopener">21 CFR 1308.11</a>). Each one appears in <a href="/articles/{OVERVIEW}">Psychedelic legal status by state</a>; other articles that mention a state are listed with it.</p>'
+    groups.append(f'<div class="group"><h3>{esc(labels["unreviewed"]["label"])} ({len(items)})</h3><p class="src">We have not yet checked these states&#39; own law against official sources, so the map gives them no state status. Federal law lists psilocybin in Schedule I in each of them (<a href="{esc(fed["sources"][0]["url"])}" target="_blank" rel="noopener">21 CFR 1308.11</a>). Each one appears in <a href="/articles/{OVERVIEW}">Psychedelic legal status by state</a>; other articles that mention a state are listed with it.</p>'
                   f'<details class="more-states"><summary>Show all {len(items)} states</summary><ul class="compact">{"".join(lis)}</ul></details></div>')
     twin = (f'<section class="wrap" id="states" aria-labelledby="states-title"><div class="band-head" data-astro-cid-j7pv25f6>'
             f'<h2 id="states-title" data-astro-cid-j7pv25f6>Every state, in words</h2>'
             f'<p data-astro-cid-j7pv25f6>The map as a list. Each status links to the official text it was read in. Federal: {esc(fed["text"])} ({fed_src}).</p></div>'
             f'<div class="states-twin">{"".join(groups)}</div></section>')
 
-    scans = '''<section class="scans" aria-labelledby="scans-title"><div class="wrap"><div class="band-head" data-astro-cid-j7pv25f6><h2 id="scans-title" data-astro-cid-j7pv25f6>Read the law itself</h2><p data-astro-cid-j7pv25f6>Every status on the map points to official text. Two of them, highlighted, and the plant the federal list names.</p></div>
+    scans = '''<section class="scans" aria-labelledby="scans-title"><div class="wrap"><div class="band-head" data-astro-cid-j7pv25f6><h2 id="scans-title" data-astro-cid-j7pv25f6>Read the law itself</h2><p data-astro-cid-j7pv25f6>Every status on the map points to official text. Here are two of them, highlighted, with a hand-coloured plate of the liberty cap mushroom.</p></div>
 <div class="grid">
 <figure><img src="/img/scans/csa-1970-schedule-i-psilocybin.jpg" width="1028" height="722" loading="lazy" alt="Scan of the 1970 Controlled Substances Act, Schedule I, part (c), hallucinogenic substances: a numbered list from 3,4-methylenedioxy amphetamine to tetrahydrocannabinols, with items 15, Psilocybin, and 16, Psilocyn, highlighted in yellow."><figcaption><b>Federal.</b> Controlled Substances Act, Pub. L. 91-513, 84 Stat. 1249 (1970), Schedule I(c). Scan: U.S. Government Publishing Office, <a href="https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg1236.pdf" target="_blank" rel="noopener">govinfo.gov</a>. Public domain (17 U.S.C. 105). Highlight added.</figcaption></figure>
 <figure><img src="/img/scans/colorado-sb23-290-healing-center.jpg" width="1361" height="428" loading="lazy" alt="Page 3 of Colorado Senate Bill 23-290 as signed, with definition 8 highlighted: Healing center means a facility where an entity is licensed by the state licensing authority pursuant to article 50 of title 44 that permits a facilitator to provide and supervise natural medicine services for a participant."><figcaption><b>Colorado.</b> Senate Bill 23-290 as signed, page 3, adding C.R.S. 12-170-104(8). Source: Colorado General Assembly, <a href="https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf" target="_blank" rel="noopener">leg.colorado.gov</a>. Official legislative text; edicts of government carry no copyright (Georgia v. Public.Resource.Org, 2020). Highlight added.</figcaption></figure>
-<figure class="plate"><img src="/img/archive/sowerby-plate-248-psilocybe-semilanceata.jpg" width="720" height="1191" loading="lazy" alt="Hand-coloured engraving of small mushrooms with tan to orange caps on long thin stems, drawn from several angles, with one cut lengthwise. A handwritten note at the bottom marks figures 1, 2 and 3 as Agaricus semilanceatus."><figcaption><b>The plant.</b> James Sowerby, <i>Coloured Figures of English Fungi or Mushrooms</i> (London, 1797 to 1809), plate 248. A handwritten note on the scan marks figures 1 to 3 as <i>Agaricus semilanceatus</i>, the liberty cap, now <i>Psilocybe semilanceata</i>; the other figures are <i>Agaricus semiglobatus</i>. Scan: New York Botanical Garden, LuEsther T. Mertz Library, via the <a href="https://archive.org/details/colouredfigureso00sowe" target="_blank" rel="noopener">Internet Archive</a> and <a href="https://commons.wikimedia.org/wiki/File:Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._248.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Public domain.</figcaption></figure>
+<figure class="plate"><img src="/img/archive/sowerby-plate-248-psilocybe-semilanceata.jpg" width="720" height="1191" loading="lazy" alt="Hand-coloured engraving of small mushrooms with tan to orange caps on long thin stems, drawn from several angles, with one cut lengthwise. A handwritten note at the bottom marks figures 1, 2 and 3 as Agaricus semilanceatus."><figcaption><b>The mushroom.</b> James Sowerby, <i>Coloured Figures of English Fungi or Mushrooms</i> (London, 1797 to 1809), plate 248. A handwritten note on the scan marks figures 1 to 3 as <i>Agaricus semilanceatus</i>, the liberty cap, now <i>Psilocybe semilanceata</i>; the other figures are <i>Agaricus semiglobatus</i>. Scan: New York Botanical Garden, LuEsther T. Mertz Library, via the <a href="https://archive.org/details/colouredfigureso00sowe" target="_blank" rel="noopener">Internet Archive</a> and <a href="https://commons.wikimedia.org/wiki/File:Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._248.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Public domain.</figcaption></figure>
 </div></div></section>'''
 
     data = json.dumps({'labels': {k: v['label'] for k, v in labels.items()}, 'states': states_out, 'fed': fed['sources'][0],
@@ -224,91 +225,35 @@ FIG_CO = ('<figure class="in-scan"><img src="/img/scans/colorado-sb23-290-healin
           'alt="Page 3 of Colorado Senate Bill 23-290 as signed, with the definition of healing center highlighted in yellow.">'
           '<figcaption>Colorado&#39;s definition of a healing center: SB 23-290 as signed, page 3, C.R.S. 12-170-104(8). Source: '
           '<a href="https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf" target="_blank" rel="noopener">leg.colorado.gov</a>. Highlight added.</figcaption></figure>')
-STOP_H2 = re.compile(r'you might also|related|when you should speak|further reading|sources|bottom line', re.I)
-ABBR = ['U.S.C.', 'U.S.', 'e.g.', 'i.e.', 'v.', 'No.', 'Inc.', 'Dr.', 'St.', 'Ltd.', 'Co.', 'C.F.R.', 'Stat.', 'Pub.', 'L.', 'Fed.', 'Reg.', 'Mr.', 'Ms.', 'Jr.']
-
-
 def plain(h):
     return re.sub(r'\s+', ' ', html.unescape(re.sub('<[^>]+>', '', h))).strip()
 
 
-def first_sentence(text):
-    t = text
-    for i, a in enumerate(ABBR):
-        t = t.replace(a, f'\x00{i}\x00')
-    m = re.match(r'(.+?[.?!])(?=\s+[A-Z“"]|$)', t)
-    if not m:
-        return None
-    out = m.group(1)
-    for i, a in enumerate(ABBR):
-        out = out.replace(f'\x00{i}\x00', a)
-    if not 60 <= len(out) <= 200 or '\u2014' in out:
-        return None
-    # a quote must stand alone: no quoted myths, no sentences that lean on the one before
-    if re.match(r'["\u201c\u2018]|(It|Its|This|That|These|Those|They|Their|He|She|However|But|Also|For example|In addition|Both|Such|Here|Then|Instead)\b', out):
-        return None
-    # status claims belong to the sourced map, not to display type
-    if re.search(r'everywhere else|two states|three states|only state|New Mexico', out):
-        return None
-    return out
+PICKS = json.load(open('data/pull-quotes.json'))
+PLACED = []      # (ordinal, slug, section, quote, kind), written to the report
 
 
-def enrich_prose(body, title):
-    """Insert a pull quote (or a matching statute scan) after every 5th top-level paragraph."""
-    lines = body.split('\n')
-    depth, items = 0, []          # items: (line index, kind, text)
-    stop = len(lines)
-    for i, ln in enumerate(lines):
-        st = ln.strip()
-        if depth == 0:
-            if st.startswith('<h2'):
-                if STOP_H2.search(plain(st)):
-                    stop = i
-                    break
-                items.append((i, 'h2', plain(st)))
-            elif st.startswith('<p>') and st.endswith('</p>'):
-                items.append((i, 'p', plain(st)))
-        depth += len(re.findall(r'<(ul|ol|blockquote|table|div)\b', st)) - len(re.findall(r'</(ul|ol|blockquote|table|div)>', st))
-        depth = max(depth, 0)
-    paras = [it for it in items if it[1] == 'p']
-    text = ' '.join(it[2] for it in items)
-    scan = None
-    if 'healing center' in text.lower() and text.count('Colorado') >= 4:
-        scan = FIG_CO
-    elif (re.search(r'Schedule I\b(?! ?I)', text) and text.lower().count('psilocybin') >= 3
-          and not re.search(r'ketamine|MDMA|hemp|CBD|cannabis', title, re.I)):
-        scan = FIG_FED
-    inserts, used = {}, set()
-    slot = 0
-    for n in range(5, len(paras), 5):
-        if slot >= 3:
-            break
-        at = paras[n - 1][0]
-        if len([p for p in paras if p[0] > at]) < 2:
-            break
-        if slot == 1 and scan:
-            inserts[at] = scan
-            slot += 1
-            continue
-        quote = None
-        after = [it for it in items if it[0] > at]
-        cands = [after[k + 1][2] for k in range(len(after) - 1) if after[k][1] == 'h2' and after[k + 1][1] == 'p']
-        cands += [it[2] for it in after if it[1] == 'p']
-        if re.search(r'myth', title, re.I):
-            cands = []
-        for c in cands:
-            q = first_sentence(c)
-            if q and q not in used:
-                quote = q
-                break
-        if not quote:
-            continue
-        used.add(quote)
-        inserts[at] = f'<aside class="pull" aria-hidden="true"><p>{html.escape(quote)}</p></aside>'
-        slot += 1
-    for at in sorted(inserts, reverse=True):
-        lines.insert(at + 1, inserts[at])
-    return '\n'.join(lines), len(inserts)
+def insert_after_source(body, needle, block, slug):
+    """Put block directly after the one top-level paragraph that contains needle, word for word."""
+    hits = [m for m in re.finditer(r'<p>.*?</p>', body, re.S) if needle in plain(m.group(0))]
+    if len(hits) != 1:
+        sys.exit(f'{slug}: {len(hits)} source paragraphs for: {needle}')
+    at = hits[0]
+    heads = re.findall(r'<h[23][^>]*>(.*?)</h[23]>', body[:at.start()], re.S)
+    return body[:at.end()] + '\n' + block + body[at.end():], plain(heads[-1]) if heads else '(opening)', plain(at.group(0))
+
+
+def hand_picks(body, slug, number):
+    n = 0
+    jobs = [(q, f'<aside class="pull" aria-hidden="true"><p>{html.escape(q)}</p></aside>', 'quote') for q in PICKS['quotes'].get(slug, [])]
+    sc = PICKS['scans'].get(slug)
+    if sc:
+        jobs.append((sc['after'], {'federal': FIG_FED, 'colorado': FIG_CO}[sc['scan']], 'scan ' + sc['scan']))
+    for needle, block, kind in jobs:
+        body, section, para = insert_after_source(body, needle, block, slug)
+        PLACED.append((number, slug, section, needle, kind, para))
+        n += 1
+    return body, n
 
 
 def article_meta(s, f):
@@ -328,17 +273,18 @@ def article_meta(s, f):
     s = s.replace(m.group(0), '', 1)
     s = s.replace(fr.group(0), '', 1)
     s = s.replace(NOTICE_OLD + ' ', '').replace(NOTICE_OLD, '')
+    inner = re.sub(r'(<strong>LCL-[^<]+</strong> · )', r'<span class="wide">\1</span>', inner, count=1)
+    inner = sub1(inner, 'Published and owned by RN Collins · ', '<span class="wide">Published and owned by RN Collins · </span>', 'owner', f)
     box = (f'<aside class="meta-box" aria-label="Article record"><p class="rec">{inner}</p>'
-           '<p class="note"><strong>Not legal advice.</strong> This is a plain-English reference and does not create an attorney-client '
+           '<details class="note"><summary>Not legal advice. Check current law.</summary><p>This is a plain-English reference and does not create an attorney-client '
            'relationship. Consult a licensed attorney for guidance on your specific situation. Psychedelic law changes quickly; verify '
-           'current status before relying on this page.</p></aside>')
+           'current status before relying on this page.</p></details></aside>')
     hm = re.search(r'<header class="doc-head"[^>]*>.*?</header>', s, re.S)
     s = s[:hm.end()] + ' ' + box + s[hm.end():]
     pm = re.search(r'(<div class="prose" data-astro-cid-xw3clhsd>)(.*?)(</div> <nav class="doc-nav")', s, re.S)
     if not pm:
         sys.exit(f'{f}: prose not found')
-    title = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S).group(1)
-    body, n = enrich_prose(pm.group(2), title)
+    body, n = hand_picks(pm.group(2), f.split('/')[-2], re.search(r'LCL-(\w+)', box).group(1))
     s = s[:pm.start(2)] + body + s[pm.end(2):]
     return s, n
 
@@ -422,6 +368,10 @@ def main():
             sys.exit(f'{f}: /work link left')
         open(f, 'w', encoding='utf-8').write(s)
         n += 1
+    json.dump(PLACED, open('tools/_placed.json', 'w'), ensure_ascii=False, indent=1)
+    missing = (set(PICKS['quotes']) | set(PICKS['scans'])) - {x[1] for x in PLACED}
+    if missing:
+        sys.exit(f'picks with no article: {missing}')
     print(f'restyled {n} pages; article inserts per page: {dict(sorted(enriched.items()))}')
 
 
@@ -447,6 +397,15 @@ def home(s, status, cov):
              '<span class="path-sub" data-astro-cid-j7pv25f6>Psychedelic law 101</span> </span> '
              '<span class="path-arrow" data-astro-cid-j7pv25f6>→</span> </a> </div> </section> ' + twin + scans +
              '  <section class="wrap" id="find"', 'paths end', f)
+    # the index folds by section: native disclosure, so it works without JavaScript
+    def fold(m):
+        n = m.group(3).count('class="row"')
+        title = re.sub(r'<[^>]+>', '', m.group(2)).strip()
+        return (f'{m.group(1)}<details class="sec-fold"><summary><h3 class="sec-title" data-astro-cid-j7pv25f6>{title}</h3>'
+                f'<span class="sec-n">{n} article{"s" if n != 1 else ""}</span></summary> {m.group(3)}</details> </div>')
+    s, k = re.subn(r'(<div class="sec" data-section="[^"]*" data-astro-cid-j7pv25f6>) (<h3 class="sec-title".*?</h3>) (<ul class="sec-list".*?</ul>) </div>', fold, s, flags=re.S)
+    if k != 14:
+        sys.exit(f'index sections folded: {k}, expected 14')
     # "§" row becomes 143
     s = sub1(s, 'row-num" data-astro-cid-j7pv25f6>§<', 'row-num" data-astro-cid-j7pv25f6>143<', 'row §', f)
     s = sub1(s, '"n":999', '"n":143', 'js 999', f)

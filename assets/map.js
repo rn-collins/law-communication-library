@@ -1,6 +1,12 @@
 // State map: tapping a tile shows that state's status, its official source and the articles that cover it.
 // Without JavaScript each tile is a link to the same entry in "Every state, in words".
 (function () {
+  // Index: sections start folded. Open them on wide screens, and whenever a search or filter is active.
+  var folds = [].slice.call(document.querySelectorAll('.sec-fold'));
+  var q = document.getElementById('q'), sf = document.getElementById('section-filter');
+  var wide = window.matchMedia('(min-width: 761px)');
+  function setFolds() { var on = wide.matches || !!((q && q.value.trim()) || (sf && sf.value)); folds.forEach(function (d) { d.open = on; }); }
+  if (folds.length) { if (q) q.addEventListener('input', setFolds); if (sf) sf.addEventListener('change', setFolds); setFolds(); }
   function openTarget() { var t = location.hash && document.getElementById(location.hash.slice(1)); var d = t && t.closest('details'); if (d) d.open = true; }
   window.addEventListener('hashchange', openTarget); openTarget();
   var el = document.getElementById('state-data');
@@ -14,9 +20,10 @@
     if (s.text) {
       h += '<p>' + esc(s.text) + '</p><p class="src">Official source: ' + s.sources.map(function (x) {
         return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>';
-      }).join(' · ') + '</p>';
+      }).join(' · ') + '</p>' +
+        '<p class="fed-here"><strong>Federal law still lists psilocybin in Schedule I here.</strong> <a href="' + esc(data.fed.url) + '" target="_blank" rel="noopener">' + esc(data.fed.name) + '</a></p>';
     } else {
-      h += '<p class="lead">State law not yet reviewed.</p><p>We have not yet checked ' + esc(s.name) + '&#39;s own law against official sources. Federal law lists psilocybin in Schedule I here, as everywhere.</p>' +
+      h += '<p>We have not yet checked ' + esc(s.name) + '&#39;s own law against official sources. Federal law lists psilocybin in Schedule I here, as everywhere.</p>' +
         '<p class="src">Federal source: <a href="' + esc(data.fed.url) + '" target="_blank" rel="noopener">' + esc(data.fed.name) + '</a></p>';
     }
     if (s.arts.length) {
