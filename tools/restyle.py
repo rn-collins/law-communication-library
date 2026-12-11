@@ -291,7 +291,7 @@ def article_meta(s, f):
 
 CARD = 'https://law-communication-library.vercel.app/og-card.png'
 CARD_ALT_OLD = 'The Psychedelic Law Library. The law is a patchwork. This is the map. 143 plain-English articles, made by RN Collins.'
-CARD_ALT = ('Wait, is this actually legal? The word actually is highlighted in yellow beside a tile map of the 50 states, all one colour. '
+CARD_ALT = ('Wait, is this actually legal? The word actually is highlighted in yellow. Below it, an enlarged scan of Schedule I from the 1970 federal drug law shows item 15, Psilocybin, and item 16, Psilocyn, both highlighted. '
             'The Psychedelic Law Library: US psychedelic law, explained in plain English, by RN Collins.')
 
 

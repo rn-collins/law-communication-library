@@ -55,6 +55,30 @@ img = highlight(render(pdf, 14), boxes)
 # hero strip: items (14) to (17), psilocybin and psilocyn highlighted
 crop(img, (95, 592.5, 430, 635)).save(os.path.join(OUT, 'csa-1970-strip.jpg'), quality=82, optimize=True, progressive=True)
 crop(img, (60, 380, 430, 640)).save(os.path.join(OUT, 'csa-1970-schedule-i-psilocybin.jpg'), quality=80, optimize=True, progressive=True)
+# link-preview card strip: items (15) and (16) only, enlarged from the scan's own 150 ppi pixels.
+# 8.5 px per point; the curve firms up the soft edges of the enlargement, nothing is redrawn.
+# Only the two lines' own rows are used, so no half-cut neighbour shows; blank paper continues above, below and right.
+def card_strip(pdf, page, boxes, x0=102.3, y0=602.88, x1=190, y1=623.04, k=8.5, w=1200, pad=9):
+    base = os.path.join(OUT, '_card')
+    subprocess.run(['pdfimages', '-f', str(page), '-l', str(page), '-png', pdf, base], check=True)
+    raw = Image.open(base + '-000.png').convert('L')
+    os.remove(base + '-000.png')
+    s = 150 / 72
+    ih = round((y1 - y0) * k)
+    text = raw.crop((round(x0 * s), round(y0 * s), round(x1 * s), round(y1 * s)))
+    text = text.resize((round((x1 - x0) * k), ih), Image.LANCZOS)
+    im = Image.new('L', (w, ih + 2 * pad), 255)
+    im.paste(text, (0, pad))
+    lo, hi = 70, 205
+    im = im.point([max(22, min(250, round(22 + 228 * (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (v - lo) / (hi - lo))))))) for v in range(256)])
+    im = Image.merge('RGB', [im] * 3)
+    over = Image.new('RGB', im.size, (247, 244, 234))
+    d = ImageDraw.Draw(over)
+    for a, b, c, e in boxes:
+        d.rectangle([(a - x0) * k - 12, (b - y0) * k + pad - 8, (c - x0) * k + 10, (e - y0) * k + pad - 1], fill=HL)
+    from PIL import ImageChops
+    return ImageChops.multiply(im, over)
+card_strip(pdf, 14, boxes).save(os.path.join('tools', 'card-strip.png'), optimize=True)
 
 # 2. Colorado SB 23-290 (signed), page 3: "Healing center" means
 pdf = os.path.join(SRC, 'sb290.pdf')
