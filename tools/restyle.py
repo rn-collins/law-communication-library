@@ -409,6 +409,10 @@ def main():
             s = home(s, status, cov)
         if f == 'sources.html':
             s = sub1(s, '<footer>', PITCH + '<footer>', 'sources pitch', f)
+            s = sub1(s, '<a href="https://www.instagram.com/rn_collins/" target="_blank" rel="noopener">Report a correction on Instagram</a>',
+                     f'<a href="{GH_ISSUES}" target="_blank" rel="noopener">Report a correction on GitHub</a>', 'sources correction', f)
+            s = sub1(s, 'message RN Collins on <a href="https://www.instagram.com/rn_collins/" target="_blank" rel="noopener">Instagram</a> with',
+                     f'open an issue on <a href="{GH_ISSUES}" target="_blank" rel="noopener">GitHub</a> with', 'sources intro', f)
         elif f == '404.html':
             s = sub1(s, '<p class="src-404">', PITCH + '<p class="src-404">', '404 pitch', f)
         else:
