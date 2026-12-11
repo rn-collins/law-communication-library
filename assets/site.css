@@ -246,3 +246,6 @@ header.page-head h1{font-stretch:125%;font-weight:900;letter-spacing:-.015em;fon
 /* 404 */
 body > .mark{background:var(--hl);color:var(--ink);font-weight:900;padding:4px 16px;border-radius:2px}
 body > .mark + h1{font-stretch:125%;font-weight:900}
+.home-hero a:focus-visible,.site-header a:focus-visible,.site-footer a:focus-visible,.more-line a:focus-visible{outline-color:var(--hl)}
+/* Archivo has no ʻokina (U+02BB); Source Serif 4 does, so it draws that glyph */
+:root{--serif:"Archivo","Source Serif 4",system-ui,sans-serif;--sans:"Archivo","Source Serif 4",system-ui,-apple-system,"Segoe UI",sans-serif}
