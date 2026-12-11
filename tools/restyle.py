@@ -345,6 +345,11 @@ def main():
             s = s.replace(MORE_OLD.format('1rem'), MORE_NEW).replace(MORE_OLD.format('2rem'), MORE_NEW)
             if f != 'index.html':
                 s, k = article_meta(s, f)
+                if f.endswith('common-myths-in-psychedelic-law/index.html'):
+                    # the one text change: 16 headings opened with a closing quote mark
+                    s, fixed = re.subn('(<h2 id="[^"]*">)\u201d', '\\1\u201c', s)
+                    if fixed != 16:
+                        sys.exit(f'{f}: {fixed} opening quote marks fixed, expected 16')
                 enriched[k] = enriched.get(k, 0) + 1
         s = s.replace('"jobTitle": "AI Educator & Consultant"', '"jobTitle": "Neuroscientist and law student"')
         if f.endswith('how-does-drug-rescheduling-work-and-what-would-it-mean-for-psychedelics/index.html'):

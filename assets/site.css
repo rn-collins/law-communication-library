@@ -365,3 +365,7 @@ main:has(> .pitch:last-child) + .site-footer{margin-top:0}
   .sec[data-astro-cid-j7pv25f6]{margin-top:0;margin-bottom:8px}
   .doc-main[data-astro-cid-xw3clhsd]{margin-top:-28px}
 }
+@media (max-width:760px){
+  .prose[data-astro-cid-xw3clhsd] > p:first-of-type + p{margin-top:18px}
+  .rail[data-astro-cid-xw3clhsd] a.rail-back[data-astro-cid-xw3clhsd]{margin-left:-12px}
+}
