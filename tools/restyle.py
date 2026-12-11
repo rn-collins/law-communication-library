@@ -289,6 +289,21 @@ def article_meta(s, f):
     return s, n
 
 
+CARD = 'https://law-communication-library.vercel.app/og-card.png'
+CARD_ALT_OLD = 'The Psychedelic Law Library. The law is a patchwork. This is the map. 143 plain-English articles, made by RN Collins.'
+CARD_ALT = ('Wait, is this actually legal? The word actually is highlighted in yellow beside a tile map of the 50 states, all one colour. '
+            'The Psychedelic Law Library: US psychedelic law, explained in plain English, by RN Collins.')
+
+
+def card_meta(s, path):
+    """Home, sources and 404 share og-card.png (tools/make_card.py). Articles keep their own images."""
+    s = sub1(s, f'<meta property="og:image:alt" content="{CARD_ALT_OLD}">', f'<meta property="og:image:alt" content="{CARD_ALT}">', 'og alt', path)
+    s = s.replace(f'<meta name="twitter:image:alt" content="{CARD_ALT_OLD}">', '')
+    tw = f'<meta name="twitter:image" content="{CARD}">'
+    return sub1(s, tw, tw + '<meta name="twitter:image:width" content="1200"><meta name="twitter:image:height" content="630">'
+                f'<meta name="twitter:image:alt" content="{CARD_ALT}">', 'twitter image', path)
+
+
 def restyle_common(s, path):
     s = sub1(s, OLD_FONTS, NEW_FONTS, 'font url', path)
     s = s.replace('--serif: "Brygada 1918", Georgia, serif;--read: "Gentium Book Plus", Georgia, serif;'
@@ -351,6 +366,8 @@ def main():
                     if fixed != 16:
                         sys.exit(f'{f}: {fixed} opening quote marks fixed, expected 16')
                 enriched[k] = enriched.get(k, 0) + 1
+        if f in ('index.html', 'sources.html', '404.html'):
+            s = card_meta(s, f)
         s = s.replace('"jobTitle": "AI Educator & Consultant"', '"jobTitle": "Neuroscientist and law student"')
         if f.endswith('how-does-drug-rescheduling-work-and-what-would-it-mean-for-psychedelics/index.html'):
             s = sub1(s, '<span class="doc-num" data-astro-cid-xw3clhsd>§</span>', '<span class="doc-num" data-astro-cid-xw3clhsd>143</span>', 'doc-num', f)
