@@ -16,7 +16,8 @@
         return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>';
       }).join(' · ') + '</p>';
     } else {
-      h += '<p>We have not yet checked ' + esc(s.name) + ' against official sources, so the map gives it no status. Federal law applies here as everywhere.</p>';
+      h += '<p class="lead">State law not yet reviewed.</p><p>We have not yet checked ' + esc(s.name) + '&#39;s own law against official sources. Federal law lists psilocybin in Schedule I here, as everywhere.</p>' +
+        '<p class="src">Federal source: <a href="' + esc(data.fed.url) + '" target="_blank" rel="noopener">' + esc(data.fed.name) + '</a></p>';
     }
     if (s.arts.length) {
       h += '<p class="src">' + (s.total > s.arts.length ? 'Top ' + s.arts.length + ' of ' + s.total + ' articles that mention it' : 'Articles that mention it') + ':</p><ul>' +
@@ -35,7 +36,7 @@
       show(t.dataset.st, t);
       // shareable state: the URL now opens this state's panel
       history.replaceState(null, '', '#map-' + t.dataset.st);
-      if (window.matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (window.matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   });
   // open the panel for a shared link like /#st-OR

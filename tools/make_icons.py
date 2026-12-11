@@ -12,7 +12,9 @@ def svg(rx, h=27):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="{rx}" fill="{HL}"/>'
             f'<path transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f} {-s:.5f})" fill="{FOREST}" d="{P}"/></svg>')
 
-open('favicon.svg', 'w').write(svg(6))
+HAND = open('tools/favicon-16-hand.svg').read()   # hand-drawn on the 16 px grid, open counters
+open('favicon.svg', 'w').write(HAND)
+open('tools/_glyph.svg', 'w').write(svg(6))
 full = svg(0)
 open('tools/_full.svg', 'w').write(full)
 with sync_playwright() as p:
@@ -22,12 +24,12 @@ with sync_playwright() as p:
         open('tools/_w.html', 'w').write(f'<html><body style="margin:0;background:transparent"><img src="file://{os.path.abspath(src)}" width={size} height={size} style="display:block"></body></html>')
         pg.goto('file://' + os.path.abspath('tools/_w.html'))
         pg.wait_for_timeout(200); pg.screenshot(path=out, omit_background=True); pg.close()
-    for size, out, src in [(16, 'tools/_16.png', 'favicon.svg'), (32, 'tools/_32.png', 'favicon.svg'),
+    for size, out, src in [(16, 'tools/_16.png', 'favicon.svg'), (32, 'tools/_32.png', 'tools/_glyph.svg'),
                            (180, 'apple-touch-icon.png', 'tools/_full.svg'), (192, 'icon-192.png', 'tools/_full.svg'),
-                           (512, 'icon-512.png', 'tools/_full.svg'), (32, 'icon-32.png', 'favicon.svg')]:
+                           (512, 'icon-512.png', 'tools/_full.svg'), (32, 'icon-32.png', 'tools/_glyph.svg')]:
         shot(src, size, out)
     b.close()
 Image.open('tools/_32.png').save('favicon.ico', sizes=[(16, 16), (32, 32)], append_images=[Image.open('tools/_16.png')])
-for f in ('tools/_16.png', 'tools/_32.png', 'tools/_full.svg', 'tools/_w.html'):
+for f in ('tools/_16.png', 'tools/_32.png', 'tools/_full.svg', 'tools/_w.html', 'tools/_glyph.svg'):
     os.remove(f)
 print('icons ok')

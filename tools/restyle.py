@@ -30,11 +30,14 @@ ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" hr
          '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#1F3D2B">')
 CID = 'data-astro-cid-5hce7sga'
 PITCH = ('<aside class="pitch" aria-labelledby="pitch-title"><div class="pitch-in">'
-         '<h2 id="pitch-title">Liked this?</h2>'
-         '<p>RN Collins made it. She is a law student who turns rules like these into plain English.</p>'
-         '<p>She builds explainers, guides, interactive tools and small apps, like this library and its state map.</p>'
-         '<p>Want one for your business or compliance team, your clinic or practice, your advocacy group, or your own questions at home?</p>'
-         '<a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See RN Collins&#39;s work</a>'
+         '<h2 id="pitch-title">Need your rules in plain English?</h2>'
+         '<p>I&#39;m RN Collins, a neuroscientist and law student. I turn statutes into pages people can act on.</p>'
+         '<p>This library and its state map are one. I also build guides, explainers and small tools.</p>'
+         '<p>For businesses and service centers, clinics and practices, workplaces and advocacy groups.</p>'
+         '<p>Reading at home? <a href="https://github.com/rn-collins/law-communication-library/issues" target="_blank" rel="noopener">Tell me the question this library didn&#39;t answer.</a></p>'
+         '<a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See what I&#39;ve built ↗</a>'
+         '<p class="client-line">Everything here is made by me. I do the same for clients: strategy, content, operations. '
+         '<a href="https://www.linkedin.com/in/rn-collins/" target="_blank" rel="noopener">DMs are open</a>.</p>'
          '</div></aside>')
 OLD_HEADER = (f'<header class="site-header" {CID}> <div class="wrap" {CID}> <a class="brand" href="/" {CID}> '
               f'<span class="mark" {CID}>§</span> <span class="name" {CID}>The Psychedelic Law Library</span> </a> '
@@ -144,28 +147,30 @@ def build_home_blocks(status, cov):
         tiles.append(f'<li style="grid-row:{r + 1};grid-column:{c + 1};--d:{r + c}"><a class="tile s-{d["status"]}" '
                      f'href="#st-{k}" data-st="{k}" aria-label="{esc(d["name"])}: {esc(labels[d["status"]]["label"])}">'
                      f'<span>{k}</span></a></li>')
-    legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}</li>'
+    legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}{" (state law not yet reviewed)" if key == "unreviewed" else ""}</li>'
                      for key, v in labels.items())
     fed = status['federal']
     fed_src = ' · '.join(f'<a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["name"])}</a>'
                          for s in fed['sources'])
 
+    cfr = fed['sources'][0]
     hero = f'''<section class="home-hero" aria-labelledby="hero-title"><div class="wrap">
 <div class="hero-copy">
 <p class="eyebrow">Plain-English US psychedelic law · 143 articles</p>
 <h1 id="hero-title">Wait, is this <mark>actually</mark> legal?</h1>
 <p class="lede">143 plain-English answers for clients, facilitators, clinicians, businesses and researchers. Read them before you call a lawyer, not instead of one.</p>
+<p class="fact">Oregon and Colorado license psilocybin services under state law. New Mexico&#39;s medical program is in law and being set up. {esc(fed["text"])} <a href="/articles/what-legal-decriminalized-regulated-and-approved-actually-mean">What legal, decriminalized, regulated and approved mean</a></p>
 <div class="actions"><a class="hbtn primary" href="/articles/psychedelic-law-101-what-is-actually-legal-in-the-us">Start with the basics</a><a class="hbtn ghost" href="#find">Search 143 articles</a></div>
-<p class="fed-line">Oregon and Colorado license psilocybin services under state law. New Mexico&#39;s medical program is in law and being set up. {esc(fed["text"])} <a href="/articles/what-legal-decriminalized-regulated-and-approved-actually-mean">What legal, decriminalized, regulated and approved mean</a></p>
 </div>
 <div class="map-wrap" id="map">
-<h2 id="map-title">Tap a state</h2>
+<h2 id="map-title">Pick a state</h2>
 <ul class="tilemap" aria-labelledby="map-title">{''.join(tiles)}</ul>
 <ul class="legend" aria-label="Map key">{legend}</ul>
-<div class="state-panel" id="state-panel" aria-live="polite"><p class="hint">Tap a state to see its status, the official source behind it, and the articles that cover it. Statuses checked {esc(status["reviewed_label"])}; a state we have not checked says so.</p></div>
+<figure class="hero-scan"><img src="/img/scans/csa-1970-strip.jpg" width="931" height="118" alt="Scan of the 1970 Controlled Substances Act, Schedule I, items 14 to 17, with item 15, Psilocybin, and item 16, Psilocyn, highlighted in yellow."><figcaption>Schedule I(c), Controlled Substances Act, 84 Stat. 1249 (1970). Scan: GPO, public domain.</figcaption></figure>
+<div class="state-panel" id="state-panel" aria-live="polite"><p class="fed-answer">Everywhere in the US, federal law lists psilocybin in Schedule&nbsp;I.</p><p class="src">Source: <a href="{esc(cfr["url"])}" target="_blank" rel="noopener">{esc(cfr["name"])}</a></p><p class="cue">Pick a state on the map to see what its own law says.</p></div>
 </div>
 </div></section>
-<section class="home-record" aria-label="Library record"><div class="wrap"><strong>143 articles</strong> · Articles reviewed August 2026 · Map checked against official sources {esc(status["reviewed_label"])} · Plain-English reference, not legal advice · <a href="/sources.html">Source register and corrections</a></div></section>'''
+<section class="home-record" aria-label="Library record"><div class="wrap"><strong>143 articles</strong> · Reviewed Aug 2026 · Map checked {esc(status["reviewed_label"])} · Not legal advice · <a href="/sources.html">Sources and corrections</a></div></section>'''
 
     # text twin
     def src_line(srcs):
@@ -191,7 +196,7 @@ def build_home_blocks(status, cov):
         others = [a for a in d['arts'] if a['s'] != OVERVIEW][:3]
         arts = ''.join(f'<br><a href="/articles/{a["s"]}">{esc(a["t"])}</a>' for a in others)
         lis.append(f'<li id="st-{k}"><b>{esc(d["name"])}</b> <span class="n">· {d["total"]} article{"s" if d["total"] != 1 else ""}</span>{arts}</li>')
-    groups.append(f'<div class="group"><h3>Not yet reviewed ({len(items)})</h3><p class="src">We have not yet checked these states against official sources, so the map gives them no status. Federal law applies everywhere. Each one appears in <a href="/articles/{OVERVIEW}">Psychedelic legal status by state</a>; other articles that mention a state are listed with it.</p>'
+    groups.append(f'<div class="group"><h3>{esc(labels["unreviewed"]["label"])}: state law not yet reviewed ({len(items)})</h3><p class="src">We have not yet checked these states&#39; own law against official sources, so the map gives them no state status. Federal law lists psilocybin in Schedule I in each of them (<a href="{esc(fed["sources"][0]["url"])}" target="_blank" rel="noopener">21 CFR 1308.11</a>). Each one appears in <a href="/articles/{OVERVIEW}">Psychedelic legal status by state</a>; other articles that mention a state are listed with it.</p>'
                   f'<details class="more-states"><summary>Show all {len(items)} states</summary><ul class="compact">{"".join(lis)}</ul></details></div>')
     twin = (f'<section class="wrap" id="states" aria-labelledby="states-title"><div class="band-head" data-astro-cid-j7pv25f6>'
             f'<h2 id="states-title" data-astro-cid-j7pv25f6>Every state, in words</h2>'
@@ -205,10 +210,138 @@ def build_home_blocks(status, cov):
 <figure class="plate"><img src="/img/archive/sowerby-plate-248-psilocybe-semilanceata.jpg" width="720" height="1191" loading="lazy" alt="Hand-coloured engraving of small mushrooms with tan to orange caps on long thin stems, drawn from several angles, with one cut lengthwise. A handwritten note at the bottom marks figures 1, 2 and 3 as Agaricus semilanceatus."><figcaption><b>The plant.</b> James Sowerby, <i>Coloured Figures of English Fungi or Mushrooms</i> (London, 1797 to 1809), plate 248. A handwritten note on the scan marks figures 1 to 3 as <i>Agaricus semilanceatus</i>, the liberty cap, now <i>Psilocybe semilanceata</i>; the other figures are <i>Agaricus semiglobatus</i>. Scan: New York Botanical Garden, LuEsther T. Mertz Library, via the <a href="https://archive.org/details/colouredfigureso00sowe" target="_blank" rel="noopener">Internet Archive</a> and <a href="https://commons.wikimedia.org/wiki/File:Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._248.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Public domain.</figcaption></figure>
 </div></div></section>'''
 
-    data = json.dumps({'labels': {k: v['label'] for k, v in labels.items()}, 'states': states_out,
+    data = json.dumps({'labels': {k: v['label'] for k, v in labels.items()}, 'states': states_out, 'fed': fed['sources'][0],
                        'reviewed': status['reviewed_label']}, ensure_ascii=False).replace('</', '<\\/')
     script = '<script type="application/json" id="state-data">' + data + '</script><script src="/assets/map.js" defer></script>'
     return hero, twin, scans, script
+
+
+GH_ISSUES = 'https://github.com/rn-collins/law-communication-library/issues'
+FIG_FED = ('<figure class="in-scan"><img src="/img/scans/csa-1970-schedule-i-psilocybin.jpg" width="1028" height="722" loading="lazy" '
+           'alt="Scan of the 1970 Controlled Substances Act, Schedule I, part (c), hallucinogenic substances, with items 15, Psilocybin, and 16, Psilocyn, highlighted in yellow.">'
+           '<figcaption>The federal list itself: Schedule I(c), Controlled Substances Act, 84 Stat. 1249 (1970). Scan: GPO, '
+           '<a href="https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg1236.pdf" target="_blank" rel="noopener">govinfo.gov</a>. Public domain. Highlight added.</figcaption></figure>')
+FIG_CO = ('<figure class="in-scan"><img src="/img/scans/colorado-sb23-290-healing-center.jpg" width="1361" height="428" loading="lazy" '
+          'alt="Page 3 of Colorado Senate Bill 23-290 as signed, with the definition of healing center highlighted in yellow.">'
+          '<figcaption>Colorado&#39;s definition of a healing center: SB 23-290 as signed, page 3, C.R.S. 12-170-104(8). Source: '
+          '<a href="https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf" target="_blank" rel="noopener">leg.colorado.gov</a>. Highlight added.</figcaption></figure>')
+STOP_H2 = re.compile(r'you might also|related|when you should speak|further reading|sources|bottom line', re.I)
+ABBR = ['U.S.C.', 'U.S.', 'e.g.', 'i.e.', 'v.', 'No.', 'Inc.', 'Dr.', 'St.', 'Ltd.', 'Co.', 'C.F.R.', 'Stat.', 'Pub.', 'L.', 'Fed.', 'Reg.', 'Mr.', 'Ms.', 'Jr.']
+
+
+def plain(h):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub('<[^>]+>', '', h))).strip()
+
+
+def first_sentence(text):
+    t = text
+    for i, a in enumerate(ABBR):
+        t = t.replace(a, f'\x00{i}\x00')
+    m = re.match(r'(.+?[.?!])(?=\s+[A-Z“"]|$)', t)
+    if not m:
+        return None
+    out = m.group(1)
+    for i, a in enumerate(ABBR):
+        out = out.replace(f'\x00{i}\x00', a)
+    if not 60 <= len(out) <= 200 or '\u2014' in out:
+        return None
+    # a quote must stand alone: no quoted myths, no sentences that lean on the one before
+    if re.match(r'["\u201c\u2018]|(It|Its|This|That|These|Those|They|Their|He|She|However|But|Also|For example|In addition|Both|Such|Here|Then|Instead)\b', out):
+        return None
+    # status claims belong to the sourced map, not to display type
+    if re.search(r'everywhere else|two states|three states|only state|New Mexico', out):
+        return None
+    return out
+
+
+def enrich_prose(body, title):
+    """Insert a pull quote (or a matching statute scan) after every 5th top-level paragraph."""
+    lines = body.split('\n')
+    depth, items = 0, []          # items: (line index, kind, text)
+    stop = len(lines)
+    for i, ln in enumerate(lines):
+        st = ln.strip()
+        if depth == 0:
+            if st.startswith('<h2'):
+                if STOP_H2.search(plain(st)):
+                    stop = i
+                    break
+                items.append((i, 'h2', plain(st)))
+            elif st.startswith('<p>') and st.endswith('</p>'):
+                items.append((i, 'p', plain(st)))
+        depth += len(re.findall(r'<(ul|ol|blockquote|table|div)\b', st)) - len(re.findall(r'</(ul|ol|blockquote|table|div)>', st))
+        depth = max(depth, 0)
+    paras = [it for it in items if it[1] == 'p']
+    text = ' '.join(it[2] for it in items)
+    scan = None
+    if 'healing center' in text.lower() and text.count('Colorado') >= 4:
+        scan = FIG_CO
+    elif (re.search(r'Schedule I\b(?! ?I)', text) and text.lower().count('psilocybin') >= 3
+          and not re.search(r'ketamine|MDMA|hemp|CBD|cannabis', title, re.I)):
+        scan = FIG_FED
+    inserts, used = {}, set()
+    slot = 0
+    for n in range(5, len(paras), 5):
+        if slot >= 3:
+            break
+        at = paras[n - 1][0]
+        if len([p for p in paras if p[0] > at]) < 2:
+            break
+        if slot == 1 and scan:
+            inserts[at] = scan
+            slot += 1
+            continue
+        quote = None
+        after = [it for it in items if it[0] > at]
+        cands = [after[k + 1][2] for k in range(len(after) - 1) if after[k][1] == 'h2' and after[k + 1][1] == 'p']
+        cands += [it[2] for it in after if it[1] == 'p']
+        if re.search(r'myth', title, re.I):
+            cands = []
+        for c in cands:
+            q = first_sentence(c)
+            if q and q not in used:
+                quote = q
+                break
+        if not quote:
+            continue
+        used.add(quote)
+        inserts[at] = f'<aside class="pull" aria-hidden="true"><p>{html.escape(quote)}</p></aside>'
+        slot += 1
+    for at in sorted(inserts, reverse=True):
+        lines.insert(at + 1, inserts[at])
+    return '\n'.join(lines), len(inserts)
+
+
+def article_meta(s, f):
+    m = re.search(r'<aside aria-label="Article record" style="[^"]*">(.*?)</aside>', s)
+    if not m:
+        sys.exit(f'{f}: record bar not found')
+    inner = m.group(1)
+    inner = sub1(inner, '<a href="https://www.instagram.com/rn_collins/" target="_blank" rel="noopener">Report a correction on Instagram</a>',
+                 f'<a href="{GH_ISSUES}" target="_blank" rel="noopener">Report a correction on GitHub</a>', 'correction link', f)
+    fr = re.search(r'<p class="freshness-note"[^>]*>Last reviewed: ([^&]+?) &middot; Psychedelic law changes quickly &mdash; verify current status before relying on this page\.</p>\s*', s)
+    if not fr:
+        sys.exit(f'{f}: freshness note not found')
+    date = fr.group(1).strip()
+    if date != 'August 2026':
+        iso = {'August 29, 2026': '2026-08-29'}.get(date, '2026-08')
+        inner = sub1(inner, 'Reviewed <time datetime="2026-08">August 2026</time>', f'Reviewed <time datetime="{iso}">{date}</time>', 'date', f)
+    s = s.replace(m.group(0), '', 1)
+    s = s.replace(fr.group(0), '', 1)
+    s = s.replace(NOTICE_OLD + ' ', '').replace(NOTICE_OLD, '')
+    box = (f'<aside class="meta-box" aria-label="Article record"><p class="rec">{inner}</p>'
+           '<p class="note"><strong>Not legal advice.</strong> This is a plain-English reference and does not create an attorney-client '
+           'relationship. Consult a licensed attorney for guidance on your specific situation. Psychedelic law changes quickly; verify '
+           'current status before relying on this page.</p></aside>')
+    hm = re.search(r'<header class="doc-head"[^>]*>.*?</header>', s, re.S)
+    s = s[:hm.end()] + ' ' + box + s[hm.end():]
+    pm = re.search(r'(<div class="prose" data-astro-cid-xw3clhsd>)(.*?)(</div> <nav class="doc-nav")', s, re.S)
+    if not pm:
+        sys.exit(f'{f}: prose not found')
+    title = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S).group(1)
+    body, n = enrich_prose(pm.group(2), title)
+    s = s[:pm.start(2)] + body + s[pm.end(2):]
+    return s, n
 
 
 def restyle_common(s, path):
@@ -242,6 +375,7 @@ def main():
 
     cov = coverage(manifest)
     n = 0
+    enriched = {}
     for f in files:
         s = open(f, encoding='utf-8').read()
         s = restyle_common(s, f)
@@ -265,8 +399,9 @@ def main():
                      f'<span class="foot-mid" {CID}>Made by <a href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">RN Collins</a></span>', 'maker', f)
             s = s.replace(MORE_OLD.format('1rem'), MORE_NEW).replace(MORE_OLD.format('2rem'), MORE_NEW)
             if f != 'index.html':
-                s = s.replace(NOTICE_OLD, NOTICE_NEW)
-                s = sub1(s, RECORD_OLD, RECORD_NEW, 'record bar', f)
+                s, k = article_meta(s, f)
+                enriched[k] = enriched.get(k, 0) + 1
+        s = s.replace('"jobTitle": "AI Educator & Consultant"', '"jobTitle": "Neuroscientist and law student"')
         if f.endswith('how-does-drug-rescheduling-work-and-what-would-it-mean-for-psychedelics/index.html'):
             s = sub1(s, '<span class="doc-num" data-astro-cid-xw3clhsd>§</span>', '<span class="doc-num" data-astro-cid-xw3clhsd>143</span>', 'doc-num', f)
             s = sub1(s, 'LCL-999', 'LCL-143', 'record id', f)
@@ -284,7 +419,7 @@ def main():
             sys.exit(f'{f}: /work link left')
         open(f, 'w', encoding='utf-8').write(s)
         n += 1
-    print(f'restyled {n} pages')
+    print(f'restyled {n} pages; article inserts per page: {dict(sorted(enriched.items()))}')
 
 
 def home(s, status, cov):

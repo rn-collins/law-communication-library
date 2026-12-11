@@ -52,6 +52,8 @@ pdf = os.path.join(SRC, 'stat84.pdf')
 ws = words(pdf, 14)
 boxes = [(b[0], b[1], b[2], b[3]) for b in ws if b[4] in ('Psilocybin.', 'Psilocyn.')]
 img = highlight(render(pdf, 14), boxes)
+# hero strip: items (14) to (17), psilocybin and psilocyn highlighted
+crop(img, (95, 592.5, 430, 635)).save(os.path.join(OUT, 'csa-1970-strip.jpg'), quality=82, optimize=True, progressive=True)
 crop(img, (60, 380, 430, 640)).save(os.path.join(OUT, 'csa-1970-schedule-i-psilocybin.jpg'), quality=80, optimize=True, progressive=True)
 
 # 2. Colorado SB 23-290 (signed), page 3: "Healing center" means

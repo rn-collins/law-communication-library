@@ -11,15 +11,15 @@
       "short": "Being set up"
     },
     "unreviewed": {
-      "label": "Not yet reviewed",
-      "short": "Not yet reviewed"
+      "label": "Federal Schedule I applies",
+      "short": "Federal Schedule I applies"
     }
   },
   "federal": {
     "text": "Federal law lists psilocybin and psilocyn in Schedule I in every state, Oregon, Colorado and New Mexico included.",
     "sources": [
       {
-        "name": "21 CFR 1308.11(d)(29)-(30), eCFR",
+        "name": "21 CFR 1308.11(d)(29), eCFR",
         "url": "https://www.ecfr.gov/current/title-21/chapter-II/part-1308/subject-group-ECFR4b6bb4b8b3a5b4f/section-1308.11",
         "read": "2026-12-11"
       },
