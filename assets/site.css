@@ -238,3 +238,11 @@ header.page-head{padding-top:32px}
 .states-twin .st:target{background:none;box-shadow:-12px 0 0 var(--hl)}
 .states-twin .st .src{margin-top:0}
 #map{scroll-margin-top:72px}
+/* header base for pages without the Astro base CSS (sources.html) */
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+.site-header .brand{display:flex;text-decoration:none}
+.site-header nav{display:flex}
+header.page-head h1{font-stretch:125%;font-weight:900;letter-spacing:-.015em;font-size:clamp(34px,5vw,56px);line-height:1}
+/* 404 */
+body > .mark{background:var(--hl);color:var(--ink);font-weight:900;padding:4px 16px;border-radius:2px}
+body > .mark + h1{font-stretch:125%;font-weight:900}
