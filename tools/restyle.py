@@ -29,6 +29,13 @@ NEW_ICON = ("<rect width='16' height='16' fill='%231F3D2B'/><rect x='3' y='2' wi
 ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
          '<link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#1F3D2B">')
 CID = 'data-astro-cid-5hce7sga'
+PITCH = ('<aside class="pitch" aria-labelledby="pitch-title"><div class="pitch-in">'
+         '<h2 id="pitch-title">Liked this?</h2>'
+         '<p>RN Collins made it. She is a law student who turns rules like these into plain English.</p>'
+         '<p>She builds explainers, guides, interactive tools and small apps, like this library and its state map.</p>'
+         '<p>Want one for your business or compliance team, your clinic or practice, your advocacy group, or your own questions at home?</p>'
+         '<a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See RN Collins&#39;s work</a>'
+         '</div></aside>')
 OLD_HEADER = (f'<header class="site-header" {CID}> <div class="wrap" {CID}> <a class="brand" href="/" {CID}> '
               f'<span class="mark" {CID}>§</span> <span class="name" {CID}>The Psychedelic Law Library</span> </a> '
               f'<nav {CID}> <a href="/#sections" {CID}>Browse</a> '
@@ -265,6 +272,12 @@ def main():
             s = sub1(s, 'LCL-999', 'LCL-143', 'record id', f)
         if f == 'index.html':
             s = home(s, status, cov)
+        if f == 'sources.html':
+            s = sub1(s, '<footer>', PITCH + '<footer>', 'sources pitch', f)
+        elif f == '404.html':
+            s = sub1(s, '<p class="src-404">', PITCH + '<p class="src-404">', '404 pitch', f)
+        else:
+            s = sub1(s, '</main> <footer', PITCH + '</main> <footer', 'pitch', f)
         if '>Source on GitHub<' not in s:
             sys.exit(f'{f}: no Source on GitHub link')
         if 'rn-selected-work.vercel.app/work' in s:

@@ -249,3 +249,14 @@ body > .mark + h1{font-stretch:125%;font-weight:900}
 .home-hero a:focus-visible,.site-header a:focus-visible,.site-footer a:focus-visible,.more-line a:focus-visible{outline-color:var(--hl)}
 /* Archivo has no ʻokina (U+02BB); Source Serif 4 does, so it draws that glyph */
 :root{--serif:"Archivo","Source Serif 4",system-ui,sans-serif;--sans:"Archivo","Source Serif 4",system-ui,-apple-system,"Segoe UI",sans-serif}
+/* "Liked this?" pitch */
+.pitch{background:var(--hl);color:var(--ink);margin:72px 0 0;padding:40px 0;border-top:3px solid var(--ink)}
+.pitch-in{max-width:1180px;margin:0 auto;padding:0 24px;text-align:left}
+.pitch h2{font:900 clamp(30px,4vw,48px)/1 var(--serif);font-stretch:125%;letter-spacing:-.015em;margin:0 0 14px}
+.pitch p{font:18px/1.5 var(--read);margin:0 0 6px;max-width:60ch;color:var(--ink)}
+.pitch-cta{display:inline-block;margin-top:14px;background:var(--ink);color:var(--paper)!important;font:700 15px/1 var(--sans);padding:14px 18px;border-radius:2px;text-decoration:none}
+.pitch-cta:hover{background:var(--forest)!important}
+.pitch-cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pitch + .site-footer,.pitch + footer{margin-top:0}
+body > .pitch{width:100%;margin-top:40px}
+main:has(> .pitch:last-child) + .site-footer{margin-top:0}
