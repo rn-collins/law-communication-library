@@ -65,8 +65,12 @@ def card_strip(pdf, page, boxes, x0=102.3, y0=602.88, x1=190, y1=623.04, k=8.5, 
     os.remove(base + '-000.png')
     s = 150 / 72
     ih = round((y1 - y0) * k)
-    text = raw.crop((round(x0 * s), round(y0 * s), round(x1 * s), round(y1 * s)))
-    text = text.resize((round((x1 - x0) * k), ih), Image.LANCZOS)
+    # the tail of the "y" in Psilocyn hangs one row into line (17): keep that row for that letter only
+    tail = raw.crop((333, round(y1 * s), 342, round(y1 * s) + 1))
+    text = Image.new('L', (round(x1 * s) - round(x0 * s), round(y1 * s) - round(y0 * s) + 1), 255)
+    text.paste(raw.crop((round(x0 * s), round(y0 * s), round(x1 * s), round(y1 * s))), (0, 0))
+    text.paste(tail, (333 - round(x0 * s), text.height - 1))
+    text = text.resize((round((x1 - x0) * k), round(text.height * k / s)), Image.LANCZOS)
     im = Image.new('L', (w, ih + 2 * pad), 255)
     im.paste(text, (0, pad))
     lo, hi = 70, 205
@@ -75,7 +79,7 @@ def card_strip(pdf, page, boxes, x0=102.3, y0=602.88, x1=190, y1=623.04, k=8.5, 
     over = Image.new('RGB', im.size, (247, 244, 234))
     d = ImageDraw.Draw(over)
     for a, b, c, e in boxes:
-        d.rectangle([(a - x0) * k - 12, (b - y0) * k + pad - 8, (c - x0) * k + 10, (e - y0) * k + pad - 1], fill=HL)
+        d.rectangle([(a - x0) * k - 12, (b - y0) * k + pad - 8, (c - x0) * k + 10, (e - y0) * k + pad + 2], fill=HL)
     from PIL import ImageChops
     return ImageChops.multiply(im, over)
 card_strip(pdf, 14, boxes).save(os.path.join('tools', 'card-strip.png'), optimize=True)

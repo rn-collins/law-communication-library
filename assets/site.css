@@ -333,6 +333,7 @@ main:has(> .pitch:last-child) + .site-footer{margin-top:0}
 /* article record */
 .meta-box .rec{margin-bottom:4px}
 .meta-box .note{margin:0;font:13.5px/1.5 var(--sans)}
+.meta-box .upd{font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .meta-box .note summary{cursor:pointer;font-weight:700;color:var(--ink);width:max-content;max-width:100%}
 .meta-box .note p{margin:6px 0 2px;color:var(--ink-soft)}
 /* index folds */

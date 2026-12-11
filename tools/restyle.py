@@ -1,8 +1,13 @@
 """Restyle the built site to "The map, highlighted" (Dec 2026).
 
 The repo holds only built Astro output, so this script edits the HTML in place.
-Run it on a clean checkout of the pre-redesign commit (9b86e34): it asserts that
-every pattern it replaces is found, and it refuses to run twice.
+Run it on main's pages: it asserts that every pattern it replaces is found, and it
+refuses to run twice. Article text is edited on main only; to bring an edit in:
+
+    git merge --no-commit origin/main
+    git checkout origin/main -- $(git ls-tree -r --name-only origin/main | grep '\\.html$') \\
+        article-manifest.json apple-touch-icon.png icon-192.png icon-32.png sitemap.xml
+    python3 tools/restyle.py && python3 tools/make_icons.py && python3 tools/check_text.py
 
     python3 tools/restyle.py            # from the repo root
 
@@ -267,7 +272,16 @@ def article_meta(s, f):
     if not fr:
         sys.exit(f'{f}: freshness note not found')
     date = fr.group(1).strip()
-    if date != 'August 2026':
+    seen = re.search(r'Reviewed (<time.*?) · ', inner).group(1)
+    if ' updated ' in date:
+        # a dated section update: the record bar must already say the same thing as the note
+        if plain(seen) != date:
+            sys.exit(f'{f}: record bar says "{plain(seen)}", note says "{date}"')
+        marked = re.sub(r', ([^<>]+ updated <time[^>]*>[^<]*</time>)', r', <span class="upd">\1</span>', seen)
+        if marked == seen:
+            sys.exit(f'{f}: section update not marked')
+        inner = inner.replace(seen, marked, 1)
+    elif date != 'August 2026':
         iso = {'August 29, 2026': '2026-08-29'}.get(date, '2026-08')
         inner = sub1(inner, 'Reviewed <time datetime="2026-08">August 2026</time>', f'Reviewed <time datetime="{iso}">{date}</time>', 'date', f)
     s = s.replace(m.group(0), '', 1)
@@ -363,8 +377,8 @@ def main():
                 if f.endswith('common-myths-in-psychedelic-law/index.html'):
                     # the one text change: 16 headings opened with a closing quote mark
                     s, fixed = re.subn('(<h2 id="[^"]*">)\u201d', '\\1\u201c', s)
-                    if fixed != 16:
-                        sys.exit(f'{f}: {fixed} opening quote marks fixed, expected 16')
+                    if fixed not in (0, 16):
+                        sys.exit(f'{f}: {fixed} opening quote marks fixed, expected 16, or 0 once main has them')
                 enriched[k] = enriched.get(k, 0) + 1
         if f in ('index.html', 'sources.html', '404.html'):
             s = card_meta(s, f)
