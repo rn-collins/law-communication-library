@@ -25,6 +25,7 @@
       h += '<p class="src">No article yet.</p>';
     }
     panel.innerHTML = h;
+    panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash');
     document.querySelectorAll('.tile[aria-current]').forEach(function (t) { t.removeAttribute('aria-current'); });
     if (tile) tile.setAttribute('aria-current', 'true');
   }
@@ -32,7 +33,16 @@
     t.addEventListener('click', function (e) {
       e.preventDefault();
       show(t.dataset.st, t);
+      // shareable state: the URL now opens this state's panel
+      history.replaceState(null, '', '#map-' + t.dataset.st);
       if (window.matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   });
+  // open the panel for a shared link like /#st-OR
+  var m = /^#map-([A-Z]{2})$/.exec(location.hash);
+  if (m && data.states[m[1]]) {
+    var tile = document.querySelector('.tile[data-st="' + m[1] + '"]');
+    show(m[1], tile);
+    document.getElementById('map').scrollIntoView();
+  }
 })();

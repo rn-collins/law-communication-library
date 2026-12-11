@@ -134,7 +134,7 @@ def build_home_blocks(status, cov):
     for k in sorted(GRID, key=lambda x: GRID[x]):
         r, c = GRID[k]
         d = states_out[k]
-        tiles.append(f'<li style="grid-row:{r + 1};grid-column:{c + 1}"><a class="tile s-{d["status"]}" '
+        tiles.append(f'<li style="grid-row:{r + 1};grid-column:{c + 1};--d:{r + c}"><a class="tile s-{d["status"]}" '
                      f'href="#st-{k}" data-st="{k}" aria-label="{esc(d["name"])}: {esc(labels[d["status"]]["label"])}">'
                      f'<span>{k}</span></a></li>')
     legend = ''.join(f'<li><i class="k-{key}" aria-hidden="true"></i>{esc(v["label"])}</li>'
@@ -173,9 +173,9 @@ def build_home_blocks(status, cov):
     groups = []
     for key in ('licensed', 'medical-setup'):
         items = [k for k in STATES if states_out[k]['status'] == key]
-        body = ''.join(f'<div class="st" id="st-{k}"><h4>{esc(states_out[k]["name"])}</h4><p>{esc(states_out[k]["text"])}</p>'
-                       f'<p class="src">Official source: {src_line(states_out[k]["sources"])}</p>'
-                       f'<p class="src">Articles that cover it:</p>{art_list(states_out[k])}</div>' for k in items)
+        body = ''.join(f'<div class="st" id="st-{k}"><h4>{esc(states_out[k]["name"])}</h4><div><p>{esc(states_out[k]["text"])}</p>'
+                       f'<p class="src">Official source: {src_line(states_out[k]["sources"])}</p></div>'
+                       f'<div><p class="src">Articles that cover it:</p>{art_list(states_out[k])}</div></div>' for k in items)
         groups.append(f'<div class="group"><h3>{esc(labels[key]["label"])} ({len(items)})</h3>{body}</div>')
     items = [k for k in sorted(STATES, key=lambda x: STATES[x]) if states_out[k]['status'] == 'unreviewed']
     lis = []
@@ -191,10 +191,11 @@ def build_home_blocks(status, cov):
             f'<p data-astro-cid-j7pv25f6>The map as a list. Each status links to the official text it was read in. Federal: {esc(fed["text"])} ({fed_src}).</p></div>'
             f'<div class="states-twin">{"".join(groups)}</div></section>')
 
-    scans = '''<section class="scans" aria-labelledby="scans-title"><div class="wrap"><div class="band-head" data-astro-cid-j7pv25f6><h2 id="scans-title" data-astro-cid-j7pv25f6>Read the law itself</h2><p data-astro-cid-j7pv25f6>Every status on the map points to official text. Two of them, highlighted.</p></div>
+    scans = '''<section class="scans" aria-labelledby="scans-title"><div class="wrap"><div class="band-head" data-astro-cid-j7pv25f6><h2 id="scans-title" data-astro-cid-j7pv25f6>Read the law itself</h2><p data-astro-cid-j7pv25f6>Every status on the map points to official text. Two of them, highlighted, and the plant the federal list names.</p></div>
 <div class="grid">
 <figure><img src="/img/scans/csa-1970-schedule-i-psilocybin.jpg" width="1028" height="722" loading="lazy" alt="Scan of the 1970 Controlled Substances Act, Schedule I, part (c), hallucinogenic substances: a numbered list from 3,4-methylenedioxy amphetamine to tetrahydrocannabinols, with items 15, Psilocybin, and 16, Psilocyn, highlighted in yellow."><figcaption><b>Federal.</b> Controlled Substances Act, Pub. L. 91-513, 84 Stat. 1249 (1970), Schedule I(c). Scan: U.S. Government Publishing Office, <a href="https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg1236.pdf" target="_blank" rel="noopener">govinfo.gov</a>. Public domain (17 U.S.C. 105). Highlight added.</figcaption></figure>
 <figure><img src="/img/scans/colorado-sb23-290-healing-center.jpg" width="1361" height="428" loading="lazy" alt="Page 3 of Colorado Senate Bill 23-290 as signed, with definition 8 highlighted: Healing center means a facility where an entity is licensed by the state licensing authority pursuant to article 50 of title 44 that permits a facilitator to provide and supervise natural medicine services for a participant."><figcaption><b>Colorado.</b> Senate Bill 23-290 as signed, page 3, adding C.R.S. 12-170-104(8). Source: Colorado General Assembly, <a href="https://content.leg.colorado.gov/sites/default/files/2023a_290_signed.pdf" target="_blank" rel="noopener">leg.colorado.gov</a>. Official legislative text; edicts of government carry no copyright (Georgia v. Public.Resource.Org, 2020). Highlight added.</figcaption></figure>
+<figure class="plate"><img src="/img/archive/sowerby-plate-248-psilocybe-semilanceata.jpg" width="720" height="1191" loading="lazy" alt="Hand-coloured engraving of small mushrooms with tan to orange caps on long thin stems, drawn from several angles, with one cut lengthwise. A handwritten note at the bottom marks figures 1, 2 and 3 as Agaricus semilanceatus."><figcaption><b>The plant.</b> James Sowerby, <i>Coloured Figures of English Fungi or Mushrooms</i> (London, 1797 to 1809), plate 248. A handwritten note on the scan marks figures 1 to 3 as <i>Agaricus semilanceatus</i>, the liberty cap, now <i>Psilocybe semilanceata</i>; the other figures are <i>Agaricus semiglobatus</i>. Scan: New York Botanical Garden, LuEsther T. Mertz Library, via the <a href="https://archive.org/details/colouredfigureso00sowe" target="_blank" rel="noopener">Internet Archive</a> and <a href="https://commons.wikimedia.org/wiki/File:Coloured_Figures_of_English_Fungi_or_Mushrooms_-_t._248.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>. Public domain.</figcaption></figure>
 </div></div></section>'''
 
     data = json.dumps({'labels': {k: v['label'] for k, v in labels.items()}, 'states': states_out,
@@ -244,6 +245,8 @@ def main():
             s = s.replace('#faf8f3', '#F7F4EA').replace('#2f5d44', '#1F3D2B').replace('#285a3d', '#1F3D2B').replace('#20402f', '#142A1D')
             s = s.replace('"ordinal":999', '"ordinal":143').replace('LCL-999', 'LCL-143')
             s = s.replace(MORE_OLD.format('1rem'), MORE_NEW)
+            if f == '404.html':
+                s = sub1(s, MORE_NEW, '<p class="src-404"><a href="https://github.com/rn-collins/law-communication-library" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>' + MORE_NEW, '404 more', f)
             s = s.replace('<footer>© RN Collins', '<footer>© <a href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">RN Collins</a>')
             if f == 'sources.html':
                 s = sub1(s, '<body><header>', '<body>' + NEW_HEADER + '<header class="page-head">', 'sources body', f)
@@ -262,6 +265,8 @@ def main():
             s = sub1(s, 'LCL-999', 'LCL-143', 'record id', f)
         if f == 'index.html':
             s = home(s, status, cov)
+        if '>Source on GitHub<' not in s:
+            sys.exit(f'{f}: no Source on GitHub link')
         if 'rn-selected-work.vercel.app/work' in s:
             sys.exit(f'{f}: /work link left')
         open(f, 'w', encoding='utf-8').write(s)

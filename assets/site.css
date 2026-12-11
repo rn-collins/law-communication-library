@@ -209,3 +209,32 @@ header.page-head{padding-top:32px}
   .notice-bar{font-size:13px;padding:8px 0}
   .home-hero .map-wrap h2{margin:0 0 8px}
 }
+
+/* archive plate */
+.scans .grid{grid-template-columns:1fr 1.15fr 0.6fr}
+.scans figure.plate img{background:#F3EBD8}
+@media (max-width:1100px){.scans .grid{grid-template-columns:1fr 1fr}.scans figure.plate{grid-column:1/-1;max-width:420px}}
+@media (max-width:900px){.scans .grid{grid-template-columns:1fr}}
+
+/* motion: only when the visitor has not asked for less */
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+  .home-hero h1 mark{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 0/0% 100%;background-color:transparent;color:var(--paper);animation:hl-draw .9s cubic-bezier(.6,0,.2,1) .35s forwards}
+  @keyframes hl-draw{to{background-size:100% 100%;color:var(--ink)}}
+  .tilemap li{animation:tile-in .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 18ms + 200ms)}
+  @keyframes tile-in{from{opacity:0;transform:translateY(8px) scale(.9)}}
+  .tile.s-licensed,.tile.s-medical-setup{animation:tile-ping 1.4s ease-out 1.6s 2}
+  @keyframes tile-ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 80%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+  .tile{transition:transform .15s ease,background-color .15s ease}
+  .tile:hover{transform:translateY(-2px)}
+  .state-panel.flash{animation:panel-in .35s ease-out}
+  @keyframes panel-in{from{opacity:.2;transform:translateY(6px)}}
+  @supports (animation-timeline: view()){
+    .scans figure,.paths[data-astro-cid-j7pv25f6] .path{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+    @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  }
+}
+.states-twin .st > p:not(.src){grid-column:auto}
+.states-twin .st:target{background:none;box-shadow:-12px 0 0 var(--hl)}
+.states-twin .st .src{margin-top:0}
+#map{scroll-margin-top:72px}

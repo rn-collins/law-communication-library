@@ -7,7 +7,7 @@
       "short": "Licensed program"
     },
     "medical-setup": {
-      "label": "Medical program in law, not yet enrolling",
+      "label": "Medical program in law, being set up",
       "short": "Being set up"
     },
     "unreviewed": {
@@ -16,7 +16,7 @@
     }
   },
   "federal": {
-    "text": "Federal law lists psilocybin and psilocyn in Schedule I in every state, including the three below.",
+    "text": "Federal law lists psilocybin and psilocyn in Schedule I in every state, Oregon, Colorado and New Mexico included.",
     "sources": [
       {
         "name": "21 CFR 1308.11(d)(29)-(30), eCFR",
