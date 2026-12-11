@@ -61,7 +61,7 @@ FOOT_NEW = (f'<a class="foot-src" href="https://github.com/rn-collins/law-commun
 MORE_OLD = ('<div style="text-align:center;padding:.75rem 1rem;font-size:.7rem;border-top:1px solid rgba(0,0,0,.1);'
             'margin-top:{}">See all tools and projects at <a href="https://rn-selected-work.vercel.app/work" '
             'target="_blank" rel="noopener" style="color:#1B7A68;text-decoration:none">RN Selected Work</a>.</div>')
-MORE_NEW = ('<div class="more-line">See all tools and projects at <a href="https://rn-selected-work.vercel.app/work" '
+MORE_NEW = ('<div class="more-line">See all tools and projects at <a href="https://rn-selected-work.vercel.app/" '
             'target="_blank" rel="noopener">RN Selected Work</a>.</div>')
 
 STATES = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
@@ -243,12 +243,16 @@ def main():
             s = s.replace('"Spline Sans",-apple-system', '"Archivo",-apple-system')
             s = s.replace('#faf8f3', '#F7F4EA').replace('#2f5d44', '#1F3D2B').replace('#285a3d', '#1F3D2B').replace('#20402f', '#142A1D')
             s = s.replace('"ordinal":999', '"ordinal":143').replace('LCL-999', 'LCL-143')
+            s = s.replace(MORE_OLD.format('1rem'), MORE_NEW)
+            s = s.replace('<footer>© RN Collins', '<footer>© <a href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">RN Collins</a>')
             if f == 'sources.html':
                 s = sub1(s, '<body><header>', '<body>' + NEW_HEADER + '<header class="page-head">', 'sources body', f)
                 s = s.replace(GH, '<p><a href="https://github.com/rn-collins/law-communication-library" target="_blank" rel="noopener noreferrer">Source on GitHub</a></p>')
         else:
             s = sub1(s, OLD_HEADER, NEW_HEADER, 'header', f)
             s = sub1(s, FOOT_OLD, FOOT_NEW, 'footer', f)
+            s = sub1(s, f'<span class="foot-mid" {CID}>Made by RN Collins</span>',
+                     f'<span class="foot-mid" {CID}>Made by <a href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">RN Collins</a></span>', 'maker', f)
             s = s.replace(MORE_OLD.format('1rem'), MORE_NEW).replace(MORE_OLD.format('2rem'), MORE_NEW)
             if f != 'index.html':
                 s = s.replace(NOTICE_OLD, NOTICE_NEW)
@@ -258,6 +262,8 @@ def main():
             s = sub1(s, 'LCL-999', 'LCL-143', 'record id', f)
         if f == 'index.html':
             s = home(s, status, cov)
+        if 'rn-selected-work.vercel.app/work' in s:
+            sys.exit(f'{f}: /work link left')
         open(f, 'w', encoding='utf-8').write(s)
         n += 1
     print(f'restyled {n} pages')
@@ -298,6 +304,9 @@ def home(s, status, cov):
     s = s[:m.start()] + '\n' + s[m.end():]
     s = sub1(s, '</main> <footer', block + ' </main> <footer', 'main end', f)
     s = sub1(s, '</body>', script + '</body>', 'body end', f)
+    if '/work' in s.replace('rn-selected-work', ''):
+        pass
+    assert 'rn-selected-work.vercel.app/work' not in s
     # share metadata
     s = sub1(s, '<meta name="twitter:card" content="summary">', '<meta name="twitter:card" content="summary_large_image">', 'twitter card', f)
     s = sub1(s, '<meta property="og:title" content="The Psychedelic Law Library">',
