@@ -307,7 +307,9 @@ main:has(> .pitch:last-child) + .site-footer{margin-top:0}
 .prose[data-astro-cid-xw3clhsd] .in-scan{margin:1.8em 0}
 .prose[data-astro-cid-xw3clhsd] .in-scan img{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#fff}
 .prose[data-astro-cid-xw3clhsd] .in-scan figcaption{font:12px/1.55 var(--mono);color:var(--ink-soft);margin-top:8px}
-.pitch .client-line{font:15px/1.5 var(--sans);margin-top:18px}
+.pitch .pitch-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:18px 0 0;max-width:none}
+.pitch .pitch-links .pitch-cta{margin:0}
+.pitch .pitch-dm{font:600 15px/1.5 var(--sans);padding:10px 0}
 .pitch a:not(.pitch-cta){color:var(--ink);text-decoration-thickness:2px}
 .pitch a:not(.pitch-cta):hover{background:var(--paper)}
 #state-panel{scroll-margin-top:72px}

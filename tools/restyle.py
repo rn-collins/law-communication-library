@@ -35,9 +35,8 @@ PITCH = ('<aside class="pitch" aria-labelledby="pitch-title"><div class="pitch-i
          '<p>This library and its state map are one. I also build guides, explainers and small tools.</p>'
          '<p>For businesses and service centers, clinics and practices, workplaces and advocacy groups.</p>'
          '<p>Reading at home? <a href="https://github.com/rn-collins/law-communication-library/issues" target="_blank" rel="noopener">Tell me the question this library didn&#39;t answer.</a></p>'
-         '<a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See what I&#39;ve built ↗</a>'
-         '<p class="client-line">Everything here is made by me. I do the same for clients: strategy, content, operations. '
-         '<a href="https://www.linkedin.com/in/rn-collins/" target="_blank" rel="noopener">DMs are open</a>.</p>'
+         '<p class="pitch-links"><a class="pitch-cta" href="https://rn-selected-work.vercel.app/" target="_blank" rel="noopener">See what I&#39;ve built ↗</a> '
+         '<a class="pitch-dm" href="https://www.linkedin.com/in/rn-collins/" target="_blank" rel="noopener">Message me on LinkedIn</a></p>'
          '</div></aside>')
 OLD_HEADER = (f'<header class="site-header" {CID}> <div class="wrap" {CID}> <a class="brand" href="/" {CID}> '
               f'<span class="mark" {CID}>§</span> <span class="name" {CID}>The Psychedelic Law Library</span> </a> '
